@@ -1,0 +1,826 @@
+% The theta-function sum S(k) at composite k.  Working note, 11 December 2026 (fourth version).
+% Compile with pdfLaTeX (two passes). The bibliography is part of this file.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\hypersetup{pdftitle={The theta-function sum S(k) at composite k}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\vtwo}{v_2}
+\newcommand{\Sprim}{S^{*}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\rest}{\operatorname{rest}}
+\newcommand{\reste}{\operatorname{rest}_{\mathrm{e}}}
+
+\title{The theta-function sum $S(k)$ at composite $k$:\\ an exact gcd-sum term and an elementary bound}
+\author{Working note prepared with Claude for Surjyendu Ray}
+\date{11 December 2026\\[2pt]{\small fourth version: the half-range form of $A(k)$ (Section~\ref{sec:half}), credit to an
+earlier computation, the history of the composite case, evidence up to $k=10^5$}}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\begin{abstract}
+\noindent For $k\ge2$ let $S(k)=\sum_{h=1}^{k-1}\sum_{j=1}^{k-1}(-1)^{j+1+\lfloor hj/k\rfloor}$, the sum of
+Hardy sums studied by Berndt, Bhat, Meyer, Xie and Zaharescu. For primes its order is known: Fraser
+proved $S(p)=\frac12p\log p+O(p(\log p)^{19/20})$. For composite $k$ the sum can be negative, and this
+note explains why. We show that for every $k\ge2$
+\[
+S(k)=A(k)+k-1+\tfrac12[k\text{ odd}]-\frac{P(k)}{\vtwo(k)+2},\qquad |A(k)|\le\frac2{\pi^2}\,k\,(\log k+2)^2 ,
+\]
+where $P(k)=\sum_{i=1}^{k}\gcd(i,k)$ is Pillai's function, $\vtwo(k)$ is the exponent of $2$ in $k$, and
+$A(k)$ is the part of the sum with $h+k$ odd; for primes $A(p)=S(p)$. Consequently
+$\min_{k\le x}S(k)/k=-\exp\bigl((\log2+o(1))\log x/\log\log x\bigr)$, and $S(k)<0$ when $k$ is the
+product of the first $r$ odd primes, for every $r\ge9$; the first case is $k=3\cdot5\cdots29$. For odd $k$ the sum
+$A(k)$ has the same exact decomposition into a smooth term and a tangent-sum term as $S(p)$ has in
+Fraser's work. We conjecture that $A(k)=\frac12k\log k+O(k(\log k)^{1-\eta})$ and that $A(k)>0$ for
+all $k$; both are supported by exact values for all $k\le10^5$ and for selected $k$ up to
+$3.2\times10^{9}$. Finally, $A(k)$ is a sum over half of the range of $h$: for odd $k$,
+$A(k)=k-1+E(k)+2\rest(k)$ with an explicit divisor sum $0\le E(k)\le\frac{k-1}2$ and the half-range
+sum $\rest(k)$ of a GitHub issue of October 2026~\cite{Issue}, which states the case of primes; a
+similar formula holds for even $k$.
+
+\medskip
+\noindent\textbf{Status.} Sections~\ref{sec:split} and~\ref{sec:bound} are proved in full, and every
+statement in them was also checked numerically (Section~\ref{sec:comp}). Theorems~\ref{thm:split}
+and~\ref{thm:bound}, Corollary~\ref{cor:neg}(a), the first case of Corollary~\ref{cor:neg}(b) and the
+statement that $S(k)/k$ is unbounded below have in addition been formalized in Lean~4 with Mathlib
+(Remarks~\ref{rem:lean} and~\ref{rem:lean2}). Proposition~\ref{prop:decomp}
+relies on a lemma of an unrefereed preprint. Section~\ref{sec:conj} is conjecture.
+Section~\ref{sec:half} is proved in full and was checked against the definitions for all $k\le2001$;
+it is not formalized.
+
+\medskip
+\noindent\textbf{What is new and what is not.} For odd $k$, Theorem~\ref{thm:split} is not new: it is
+contained in Lemma~1 of a preprint of Yu~\cite{Yu2} dated 1 December 2026, and its ingredients are
+Proposition~7.5 and Theorem~7.8 of~\cite{BBMXZ}. I found no earlier statement of the case of even $k$,
+of Theorem~\ref{thm:bound}, or of Corollary~\ref{cor:neg}. For odd primes,
+Proposition~\ref{prop:half}(a) is an identity stated in~\cite{Issue}, and for odd $k$ the numerical
+evidence for Conjecture~\ref{conj:pos} is not new either: a computation reported there on 24 October
+2026 implies $A(k)>0$ for all odd $k\le10^5$ (Remark~\ref{rem:credit}). I found no earlier statement
+of Conjecture~\ref{conj:pos} itself, of Proposition~\ref{prop:half} for composite or even $k$, or of
+the evidence for even $k$. The search covered the web, arXiv, Crossref, Zenodo, GitHub and the
+SciSpace index on 11 and 12 December 2026; MathSciNet and zbMATH were not searched. The note was
+drafted by an AI system and has not been checked by a human; what it reports about the versions
+of~\cite{BBMXZ} and about~\cite{LiuXu,MST,Issue} rests on automatic summaries of those texts.
+\end{abstract}
+
+\section{Setting and prior work}\label{sec:intro}
+
+For integers $h$ and $k\ge1$ put
+\[
+S(h,k)=\sum_{j=1}^{k-1}(-1)^{j+1+\lfloor hj/k\rfloor},\qquad
+S(k)=\sum_{h=1}^{k-1}S(h,k),\qquad
+\Sprim(k)=\sum_{\substack{1\le h<k\\ \gcd(h,k)=1}}S(h,k).
+\]
+$S(h,k)$ is a Hardy sum; it occurs in the transformation formula of the classical theta function.
+Berndt, Bhat, Meyer, Xie and Zaharescu~\cite{BBMXZ} conjectured for primes $k$ that $S(k)>0$, that
+$S(k)>2k$ for $k>233$, that $S(k)>3k$ for $k>3119$, and that $C_1k<S(k)<C_2k^{1+\varepsilon}$ for all
+large $k$ (their Conjectures~1.1 and 3.1 to 3.3).\footnote{The first arXiv version of~\cite{BBMXZ},
+the library~\cite{FC} and the issue~\cite{Issue} use an older numbering: Conjectures~1.1 and 4.1
+to~4.4, where 4.1 is $S(k)>k$ for primes $k>5$ and 4.4 is $S(k)>nk$ for every $n$ and all large
+primes $k$.} Fraser~\cite{Fraser} proved the last one: for every
+odd prime $p$,
+\begin{equation}\label{eq:fraser}
+|S(p)|\le\frac{2}{\pi^2}\,p(\log p+2)^2\qquad\text{and}\qquad
+S(p)=\frac p2\log p+O\bigl(p(\log p)^{19/20}\bigr).
+\end{equation}
+The first three conjectures are now known for $p\le6\cdot10^6$ and for all sufficiently large $p$,
+with a threshold that has not been computed~\cite{Fraser}.
+
+For composite $k$, \cite{BBMXZ} reports $151$ values $k\le10^4$ with $S(k)<0$, for example
+$S(945)=-296$ and $S(10395)=-40726$, and remarks that $S(k)/k$ may be unbounded below for very
+composite $k$. It gives a gcd-sum formula for a different sum $T(k)$ (its Lemma~4.1), but none for
+$S(k)$. Fraser's paper treats primes only.
+
+The statements in print about composite $k$ have changed over time. The first arXiv version
+of~\cite{BBMXZ} (December 2024) conjectured, in its authors' words ``with some trepidation'', that
+$S(k)<0$ only if $k$ is divisible by $3$ or by $5$; all $151$ negative values up to $10^4$ are of
+this kind. The third version (January 2026) no longer contains that conjecture. It records two
+counterexamples, which it attributes to a written communication of Wolfgang Berndt:
+$S(17017)=-2364$ and $S(19019)=-20578$, where $17017=7\cdot11\cdot13\cdot17$ and
+$19019=7\cdot11\cdot13\cdot19$. Theorem~\ref{thm:split} below accounts for them: $S(k)<0$ if and only
+if $P(k)/(\vtwo(k)+2)>A(k)+k-1+\frac12[k\text{ odd}]$, and whether this happens is governed by the
+size of $P(k)/k$, not by the primes $3$ and $5$ (Section~\ref{sec:conj}).
+
+A GitHub issue opened on 24 October 2026 in the repository of~\cite{FC} by the user
+\texttt{Stayfoool}~\cite{Issue} reformulates the conjectures for primes. It states that
+$S(k)=k-1+2\rest(k)$ for every odd prime $k$, where $\rest(k)$ is the half-range sum defined
+in~\eqref{eq:rest} below, and that this identity does not hold for composite $k$; and it reports a
+computation in which $\rest(k)\ge0$ for every odd $k\le10^5$, prime or composite, with equality only
+for $k=5$ and $k=9$. The issue describes itself as a reformulation and not as a proof, states no
+conjecture for composite $k$, and does not consider even $k$. Section~\ref{sec:half} gives the form
+of the identity that holds at every odd modulus, and its analogue for even moduli. With it, the
+computation of~\cite{Issue} implies $A(k)>0$ for all odd $k\le10^5$ (Remark~\ref{rem:credit}).
+
+Two preprints of Yu~\cite{Yu1,Yu2}, posted on 1 December 2026 and, by their own statement, produced
+by an automated AI pipeline without human review, study $S(n)$ modulo powers of $2$ for odd prime
+powers and for all odd $n$. The second one contains the exact identity
+\begin{equation}\label{eq:yu}
+S(n)=-\frac12\sum_{\substack{N\mid n\\ N>1}}\varphi(N)\Bigl(\frac nN-1\Bigr)+\bigl(\text{a sum of twisted sums over units}\bigr)
+\qquad(n>1\text{ odd})
+\end{equation}
+\cite[Lemma~1]{Yu2}. The first term equals $n-\frac12-\frac12P(n)$, which is $B(n)$ in
+Theorem~\ref{thm:split} below, and the proof is the one given here. That preprint is concerned with
+congruences; it treats odd moduli only and makes no statement about the sign or the size of $S(n)$.
+In~\cite{BBMXZ} the same computation is carried out for the companion sum $T(k)$: its Lemma~4.1
+reads $T(k)=2k-1-2\sum_{d\mid k}d\,\varphi(k/d)$ for odd $k$.
+
+\paragraph{Notation.} $\varphi$ is Euler's function, $\tau(k)$ the number of divisors, $\vtwo(k)$ the
+exponent of $2$ in $k$, and
+\[
+P(k)=\sum_{i=1}^{k}\gcd(i,k)=\sum_{d\mid k}d\,\varphi(k/d)
+\]
+is Pillai's function. It is multiplicative with $P(p^a)=p^a\bigl(1+a(1-1/p)\bigr)$, so
+$k\le P(k)\le k\,\tau(k)$ and $P(2^e)=2^{e-1}(e+2)$. We write $[\,\cdot\,]$ for the indicator of a
+condition and $c_0=0.23993\ldots$ for the constant of~\cite{Fraser}, see~\eqref{eq:c0}.
+
+\section{The split by the parity of \texorpdfstring{$h+k$}{h+k}}\label{sec:split}
+
+The next two lemmas are Proposition~7.5 and Theorem~7.8 of~\cite{BBMXZ}; the proofs are short and
+are included to keep the note self-contained.
+
+\begin{lemma}\label{lem:vanish}
+If $h$ and $k$ are odd and coprime, then $S(h,k)=0$.
+\end{lemma}
+\begin{proof}
+For $1\le j\le k-1$ the number $hj/k$ is not an integer, so
+$\lfloor h(k-j)/k\rfloor=h-1-\lfloor hj/k\rfloor$. The exponent of the term $k-j$ is therefore
+congruent to $j+\lfloor hj/k\rfloor+(h+k)$ modulo $2$, which has the opposite parity to
+$j+1+\lfloor hj/k\rfloor$ because $h+k$ is even. As $k$ is odd, $j\ne k-j$, and the terms cancel in
+pairs.
+\end{proof}
+
+\begin{lemma}[scaling]\label{lem:scaling}
+Let $\gcd(h,k)=1$, $k\ge1$ and $q\ge1$. Then
+\[
+S(qh,qk)=\begin{cases}
+1-q, & h \text{ and } k \text{ both odd},\\
+S(h,k), & h+k \text{ odd and } q \text{ odd},\\
+1, & h+k \text{ odd and } q \text{ even}.
+\end{cases}
+\]
+\end{lemma}
+\begin{proof}
+Write $j=ak+b$ with $0\le a\le q-1$, $0\le b\le k-1$ and $(a,b)\ne(0,0)$. Then
+$\lfloor hj/k\rfloor=ha+\lfloor hb/k\rfloor$, so the term of $j$ in $S(qh,qk)$ is
+$(-1)^{a(h+k)}(-1)^{b+1+\lfloor hb/k\rfloor}$. The terms with $b\ge1$ add up to $N\,S(h,k)$, where
+$N=\sum_{a=0}^{q-1}(-1)^{a(h+k)}$, and the terms with $b=0$ add up to $1-N$. If $h+k$ is even, then
+$N=q$ and $S(h,k)=0$ by Lemma~\ref{lem:vanish}. If $h+k$ is odd, then $N=1$ for odd $q$ and $N=0$ for
+even $q$.
+\end{proof}
+
+\begin{theorem}\label{thm:split}
+Let $k\ge2$, $e=\vtwo(k)$ and $m=k/2^e$, and put
+\[
+A(k)=\sum_{\substack{1\le h<k\\ h\not\equiv k\ (\mathrm{mod}\ 2)}}S(h,k),\qquad
+B(k)=\sum_{\substack{1\le h<k\\ h\equiv k\ (\mathrm{mod}\ 2)}}S(h,k),
+\]
+so that $S(k)=A(k)+B(k)$. Then
+\begin{itemize}
+\item[(a)] $B(k)=k-1+\tfrac12[e=0]-\dfrac{P(k)}{e+2}$;
+\item[(b)] $A(k)=\displaystyle\sum_{\substack{d\mid m\\ 2^ed>1}}\Sprim(2^ed)$.
+\end{itemize}
+In particular $B(p)=0$ and $A(p)=S(p)$ for every prime $p$.
+\end{theorem}
+\begin{proof}
+For $1\le h<k$ let $q=\gcd(h,k)$, $k'=k/q\ge2$ and $h'=h/q$, so that $1\le h'<k'$ and
+$\gcd(h',k')=1$. If $q$ is odd, then $h\equiv h'$ and $k\equiv k'$ modulo $2$; if $q$ is even, then $h$
+and $k$ are both even. Hence $h\not\equiv k\pmod 2$ if and only if $q$ is odd and $h'+k'$ is odd.
+
+(b) By Lemma~\ref{lem:scaling}, $S(h,k)=S(h',k')$ for these $h$. The moduli $k'$ that occur are the
+divisors of $k$ with $k/k'$ odd, that is, $k'=2^ed$ with $d\mid m$ and $k'>1$, and for each of them
+$h'$ runs over the reduced residues with $h'+k'$ odd. By Lemma~\ref{lem:vanish} the reduced residues
+with $h'+k'$ even contribute $0$ to $\Sprim(k')$, so the sum over $h'$ is $\Sprim(k')$.
+
+(a) Let $h\equiv k\pmod2$. By Lemma~\ref{lem:scaling}, $S(h,k)=1-q$ if $h'$ and $k'$ are both odd, and
+$S(h,k)=1$ otherwise. The number of $h$ in question is $(k-1)/2$ for odd $k$ and $k/2-1$ for even
+$k$. For an odd $k'\ge3$ the map $h'\mapsto k'-h'$ exchanges the odd and the even reduced residues, so
+exactly $\varphi(k')/2$ of them are odd. The odd $k'>1$ dividing $k$ are the divisors $d>1$ of $m$,
+hence
+\[
+\sum_{\substack{h\equiv k\ (2)\\ h',\,k'\text{ odd}}}q=\sum_{\substack{d\mid m\\ d>1}}\frac kd\cdot\frac{\varphi(d)}2
+=\frac{k}{2m}\bigl(P(m)-m\bigr)=2^{e-1}\bigl(P(m)-m\bigr).
+\]
+For odd $k$ this gives $B(k)=\frac{k-1}2-\frac12(P(k)-k)=k-\frac12-\frac{P(k)}2$. For even $k$ it gives
+$B(k)=\frac k2-1-2^{e-1}P(m)+\frac k2$, and $2^{e-1}P(m)=P(k)/(e+2)$ because $P$ is multiplicative.
+Finally $P(p)=2p-1$ for an odd prime and $P(2)=3$.
+\end{proof}
+
+So the terms with $h\equiv k\pmod2$ depend on $h$ only through $\gcd(h,k)$ and add up to an explicit
+negative quantity of size $P(k)$, while the terms with $h\not\equiv k\pmod 2$ carry the arithmetic.
+
+\begin{lemma}[closed form for $h\equiv k\pmod2$]\label{lem:even}
+Let $k\ge1$, and let $h\ge0$ be an integer with $h+k$ even. Then
+\[
+S(h,k)=1+\gcd(h,k)-2\gcd\Bigl(\frac{h+k}2,\,k\Bigr).
+\]
+\end{lemma}
+\begin{proof}
+Put $c=(h+k)/2$. Since $j+\lfloor hj/k\rfloor=\lfloor 2cj/k\rfloor$ and
+$(-1)^n=1-2n+4\lfloor n/2\rfloor$,
+\[
+S(h,k)=-(k-1)+2\sum_{j=1}^{k-1}\Bigl\lfloor\frac{2cj}k\Bigr\rfloor-4\sum_{j=1}^{k-1}\Bigl\lfloor\frac{cj}k\Bigr\rfloor .
+\]
+For every integer $a\ge0$, pairing $j$ with $k-j$ gives the classical evaluation
+$2\sum_{j=1}^{k-1}\lfloor aj/k\rfloor=(a-1)(k-1)+\gcd(a,k)-1$. Insert $a=2c$ and $a=c$, and use
+$\gcd(2c,k)=\gcd(h,k)$.
+\end{proof}
+
+Lemma~\ref{lem:even} states the first and the third case of Lemma~\ref{lem:scaling} in one formula,
+without reference to the reduced fraction. It gives a second proof of
+Theorem~\ref{thm:split}(a). By the symmetry $\gcd(k-c,k)=\gcd(c,k)$, the sums of $\gcd(h,k)$ and of
+$\gcd(\frac{h+k}2,k)$ over the $h$ in question are $\frac12(P(k)-k)$ each for odd $k$, and
+$2P(k/2)-k$ and $\frac12P(k)-\frac34k$ for even $k$. Hence
+\[
+2B(k)=2k-1-P(k)\quad(k\text{ odd}),\qquad B(k)=k-1+2P(k/2)-P(k)\quad(k\text{ even}),
+\]
+and the form with $\vtwo(k)$ follows from $P(2n)=3P(n)$ for odd $n$ and $P(2n)=4P(n)-4P(n/2)$ for
+even $n$.
+
+\begin{remark}[formal verification]\label{rem:lean}
+Theorem~\ref{thm:split} has been formalized in Lean~4 with Mathlib, along the second proof. The
+file \texttt{ThetaSumSplit.lean} (741 lines, Mathlib only) proves, for every $k\ge1$:
+Lemma~\ref{lem:even} (\texttt{S'\_of\_even}); the relation $S(gr,gq)=S(r,q)$ for odd $g$ and odd
+$r+q$, with no coprimality assumption (\texttt{S'\_mul\_of\_odd}); part~(a) in the form
+$(e+2)B(k)=(e+2)(k-1)+[k\text{ odd}]-P(k)$ with $e=\vtwo(k)$ (\texttt{B\_closed\_form}); part~(b) in
+the form $A(k)=\sum_{g\mid k,\ g\text{ odd}}\Sprim(k/g)$ (\texttt{A\_eq\_sum\_odd\_divisors}); and
+their combination (\texttt{split}). The definitions of $S(h,k)$ and $S(k)$ are copied from the
+formal-conjectures library~\cite{FC}, and a second file, \texttt{ThetaSumSplitFC.lean}, checks that
+they agree with it by \texttt{rfl}. The proofs compile with Lean~4.33.1 and the Mathlib revision
+pinned by~\cite{FC}; they use no axioms other than \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. Section~\ref{sec:bound} is treated in Remark~\ref{rem:lean2};
+Proposition~\ref{prop:decomp} and Section~\ref{sec:half} are not formalized.
+\end{remark}
+
+\section{An elementary bound for \texorpdfstring{$A(k)$}{A(k)}}\label{sec:bound}
+
+The next lemma is the finite trigonometric formula for Hardy sums that goes back to Berndt and
+Goldberg~\cite{BG84}. It is usually stated for coprime $h$ and $k$; the Fourier argument of \cite[Lemma~2.2]{Fraser}, which
+we repeat, shows that coprimality is not needed.
+
+\begin{lemma}\label{lem:cottan}
+Let $k\ge2$ and let $h$ be an integer with $h+k$ odd. Then
+\[
+S(h,k)=\frac2k\sum_{\substack{0<\nu<k\\ \nu\text{ odd}}}\cot\frac{\pi\nu}{2k}\,\tan\frac{\pi\nu h}{2k},
+\]
+and every term is finite.
+\end{lemma}
+\begin{proof}
+Put $H=h+k$ and $f(n)=(-1)^{\lfloor n/k\rfloor}$. Then $f$ has period $2k$, $f(n+k)=-f(n)$, and
+$S(h,k)=-\sum_{j=1}^{k-1}f(Hj)$ because $j+\lfloor hj/k\rfloor=\lfloor Hj/k\rfloor$. Write
+$e(x)=e^{2\pi ix}$ and $f(n)=\sum_{\nu\bmod 2k}\hat f(\nu)e(\nu n/2k)$. For even $\nu$ the terms $n$ and
+$n+k$ of $\hat f(\nu)=\frac1{2k}\sum_{n=0}^{2k-1}f(n)e(-\nu n/2k)$ cancel. For odd $\nu$ put
+$\zeta=e(-\nu/2k)$, so that $\zeta^k=-1$ and
+\[
+\hat f(\nu)=\frac{1-\zeta^k}{2k}\sum_{n=0}^{k-1}\zeta^n=\frac{2}{k(1-\zeta)}=\frac1k\Bigl(1-i\cot\frac{\pi\nu}{2k}\Bigr).
+\]
+For odd $\nu$ let $\vartheta=\nu H/2k$. As $\nu H$ is odd, $e(k\vartheta)=-1$ and $e(\vartheta)\ne1$, so
+$\sum_{j=1}^{k-1}e(j\vartheta)=\frac{1+e(\vartheta)}{1-e(\vartheta)}=i\cot\pi\vartheta$. Therefore
+\[
+\sum_{j=1}^{k-1}f(Hj)=\frac1k\sum_{\substack{0<\nu<2k\\ \nu\text{ odd}}}\Bigl(\cot\frac{\pi\nu}{2k}\cot\frac{\pi\nu H}{2k}+i\cot\frac{\pi\nu H}{2k}\Bigr).
+\]
+Both cotangents change sign under $\nu\mapsto2k-\nu$. So the imaginary part vanishes, the terms $\nu$
+and $2k-\nu$ of the real part are equal, and the term $\nu=k$, which occurs for odd $k$, is $0$. This
+gives the sum over odd $\nu<k$ with the factor $2/k$. Finally
+$\cot(\pi\nu H/2k)=\cot(\pi\nu h/2k+\pi\nu/2)=-\tan(\pi\nu h/2k)$ for odd $\nu$.
+\end{proof}
+
+\begin{lemma}\label{lem:Tbound}
+For $k\ge1$ put $C(k)=\sum_{0<a<k,\ a\text{ odd}}\cot\frac{\pi a}{2k}$. Then for every $k\ge2$ and every
+odd integer $\nu$,
+\[
+\Bigl|\sum_{\substack{0<h<k\\ h\not\equiv k\ (\mathrm{mod}\ 2)}}\tan\frac{\pi\nu h}{2k}\Bigr|\le C(k)\le\frac k\pi(\log k+2).
+\]
+\end{lemma}
+\begin{proof}
+Let $g=\gcd(\nu,k)$, $k'=k/g$ and $\nu'=\nu/g$. Then $g$ is odd, $k'\equiv k\pmod 2$ and
+$\gcd(\nu',2k')=1$. Put $t(h)=\tan(\pi\nu'h/2k')=\tan(\pi\nu h/2k)$ and
+$\cH=\{h\in\Z:\ h\not\equiv k'\pmod 2\}$. The function $t$ has period $2k'$ and
+$t(2k'-h)=-t(h)$. It is infinite only if $\nu'h=k'u$ with $u$ odd, which forces $k'\mid h$ and $h/k'$
+odd, that is, $h\equiv k'\pmod{2k'}$; such $h$ are not in $\cH$.
+
+\emph{Reduction to the modulus $k'$.} The set $\cH$ is invariant under $h\mapsto h+2k'$ and
+$h\mapsto 2k'-h$. The sum of $t$ over a complete system of residues of $\cH$ modulo $2k'$ is $0$:
+the residues $h$ and $2k'-h$ cancel, and the only self-paired residue in $\cH$ is $h\equiv0$, where
+$t=0$. Since $(g-1)k'$ is a multiple of $2k'$, the elements of $\cH$ in $[0,(g-1)k')$ form
+$(g-1)/2$ complete systems, and those in $[(g-1)k',gk')$ are translates of those in $[0,k')$. Hence
+\[
+\sum_{h\in\cH,\ 0<h<k}t(h)=\sum_{h\in\cH,\ 0<h<k'}t(h).
+\]
+
+\emph{The sum for coprime $\nu'$ and $2k'$.} For $h\in\cH\cap(0,k')$ let $w\in[0,2k')$ be the residue
+of $\nu'h$ modulo $2k'$ and $n(h)=\min(w,2k'-w)$. Since $\nu'$ is odd, $w\equiv h\pmod2$, so
+$w\ne k'$; and $w\ne0$ because $\gcd(\nu',2k')=1$ and $0<h<2k'$. Thus $n(h)\in\cH\cap(0,k')$ and
+$t(h)=\pm\tan(\pi n(h)/2k')$. If $n(h_1)=n(h_2)$, then $h_1\equiv\pm h_2\pmod{2k'}$ and so $h_1=h_2$.
+So $h\mapsto n(h)$ permutes $\cH\cap(0,k')$, and with $a=k'-n$,
+\[
+\Bigl|\sum_{h\in\cH,\ 0<h<k'}t(h)\Bigr|\le\sum_{n\in\cH,\ 0<n<k'}\tan\frac{\pi n}{2k'}=\sum_{\substack{0<a<k'\\ a\text{ odd}}}\cot\frac{\pi a}{2k'}=C(k').
+\]
+\emph{Size of $C$.} As $\cot$ decreases on $(0,\pi/2]$ and $k'\le k$, we have $C(k')\le C(k)$. With
+$\cot y\le1/y$ and $1/a\le\frac12\int_{a-2}^{a}dx/x$ for $a\ge3$,
+$C(k)\le\frac{2k}\pi\bigl(1+\frac12\log k\bigr)$.
+\end{proof}
+
+\begin{theorem}\label{thm:bound}
+For every $k\ge2$,
+\[
+|A(k)|\le\frac2k\,C(k)^2\le\frac2{\pi^2}\,k\,(\log k+2)^2 .
+\]
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:cottan}, $A(k)=\frac2k\sum_{\nu}\cot\frac{\pi\nu}{2k}\sum_{h}\tan\frac{\pi\nu h}{2k}$,
+where $\nu$ runs over the odd numbers in $(0,k)$ and $h$ over the numbers in $(0,k)$ with
+$h\not\equiv k\pmod2$. The first factor is positive, and by Lemma~\ref{lem:Tbound} the inner sum is at
+most $C(k)$ in absolute value.
+\end{proof}
+
+For primes this is the first bound in~\eqref{eq:fraser}, that is, \cite[Proposition~2.5]{Fraser}, and
+the proof is the same; what is new is that it holds for $A(k)$ at every modulus and for both
+parities. The first inequality is an equality for $k=2$ and $k=4$.
+
+\begin{corollary}\label{cor:neg}
+\begin{itemize}
+\item[(a)] For every $k\ge2$,
+\[
+\Bigl|\,S(k)+\frac{P(k)}{\vtwo(k)+2}\,\Bigr|\le k+\frac2{\pi^2}\,k\,(\log k+2)^2 .
+\]
+In particular $S(k)<0$ whenever $P(k)/k\ge(\vtwo(k)+2)\bigl(1+\frac2{\pi^2}(\log k+2)^2\bigr)$.
+\item[(b)] Let $k_r$ be the product of the first $r$ odd primes. Then $S(k_r)<0$ for every $r\ge9$;
+the first of these is $k_9=3\cdot5\cdots29=3234846615$.
+\item[(c)] As $x\to\infty$,
+\[
+\min_{2\le k\le x}\frac{S(k)}{k}=-\exp\Bigl((\log2+o(1))\frac{\log x}{\log\log x}\Bigr).
+\]
+\end{itemize}
+\end{corollary}
+\begin{proof}
+(a) follows from Theorems~\ref{thm:split} and~\ref{thm:bound}, since $0<k-1+\frac12[k\text{ odd}]<k$.
+
+(b) For odd squarefree $k$, $P(k)/k=\prod_{p\mid k}(2-1/p)$. For $r=9$ this is $297.3\ldots$, and
+$2+\frac4{\pi^2}(\log k_9+2)^2=233.4\ldots$, so (a) applies. Passing from $k_r$ to $k_{r+1}=k_rp$
+multiplies $P(k)/k$ by $2-1/p\ge1.96$. It multiplies $2+\frac4{\pi^2}(\log k+2)^2$ by at most
+$\bigl(1+\frac{\log p}{\log k_r+2}\bigr)^2<1.79$: by Bertrand's postulate $p<2p_r$, where $p_r$ is the
+largest prime factor of $k_r$, and $p_r^3<k_r$, so $\log p<\log 2+\frac13\log k_r$. So the condition
+of~(a) persists for all $r\ge9$.
+
+(c) By (a) and $P(k)\le k\tau(k)$ we have $S(k)/k\ge-\frac12\tau(k)-O(\log^2k)$, and by Wigert's
+theorem
+\[
+\tau(k)\le\exp\Bigl((\log2+o(1))\frac{\log k}{\log\log k}\Bigr).
+\]
+In the other direction, let $r$ be maximal with $k_r\le x$. By the prime number theorem
+$\log k_r\sim\log x$ and $r\sim\log x/\log\log x$. Moreover
+$P(k_r)/k_r=2^r\prod_{p\mid k_r}(1-\frac1{2p})=2^{r(1+o(1))}$, while the error term in~(a) is
+$O(\log^2x)$.
+\end{proof}
+
+Part (c) settles the remark of~\cite{BBMXZ} quoted in Section~\ref{sec:intro} and determines the
+size of the most negative values up to the $o(1)$ in the exponent. The exact value at $k_9$ is $S(k_9)=-442140174010$, that is,
+$S(k_9)/k_9=-136.68$; part~(a) guarantees $S(k_9)/k_9\le-31.9$.
+
+\begin{remark}[formal verification of this section]\label{rem:lean2}
+The file \texttt{ThetaSumBound.lean} (1048 lines; it imports Mathlib and \texttt{ThetaSumSplit.lean})
+proves the following for every $k\ge1$, with the toolchain and the axioms of Remark~\ref{rem:lean}.
+\begin{itemize}
+\item Lemma~\ref{lem:cottan} in the form $k\,S(h,k)=\sum_{\nu}U(\nu)\,U(\nu(h+k))$ for $h+k$ odd, where
+$\nu$ runs over the odd numbers below $2k$, $U(m)=(1+\zeta^m)/(1-\zeta^m)$, and $\zeta$ is any primitive
+$2k$-th root of unity (\texttt{k\_mul\_S'}). For $\zeta=e^{\pi i/k}$ one has $U(m)=i\cot(\pi m/2k)$, which
+gives the formula of the lemma.
+\item Lemma~\ref{lem:Tbound} (\texttt{norm\_sum\_Fodd\_le}, \texttt{Cn\_le}) and
+Theorem~\ref{thm:bound} (\texttt{abs\_A\_le}, \texttt{abs\_A\_le\_log}).
+\item Corollary~\ref{cor:neg}(a) (\texttt{abs\_S\_sub\_le}, \texttt{S\_neg\_of\_pillai\_ge}) and
+$S(k_9)<0$ (\texttt{S\_neg\_3234846615}). The multiplicativity of $P$ and its values at prime powers
+are proved in the same file.
+\item In place of Corollary~\ref{cor:neg}(c), the weaker statement that for every $N$ there is $k$
+with $S(k)<-Nk$ (\texttt{S\_div\_unbounded\_below}). The proof takes $k=105^{a}$ with $a=30+N$: there
+$P(k)/k=(1+\frac{2a}3)(1+\frac{4a}5)(1+\frac{6a}7)$ grows like $a^3$, while the bound of
+Theorem~\ref{thm:bound} grows like $a^2$.
+\end{itemize}
+Corollary~\ref{cor:neg}(b) for $r>9$ and Corollary~\ref{cor:neg}(c) are not formalized.
+\texttt{ThetaSumSplitFC.lean} restates $S(k_9)<0$ and the unboundedness for the sum $S$ of~\cite{FC}.
+\end{remark}
+
+\section{Odd \texorpdfstring{$k$}{k}: the decomposition of the prime case}\label{sec:decomp}
+
+For odd $\nu\ge3$ and $n\in\Z$ let $F_\nu(n)=\sum_{t=1}^{(\nu-1)/2}\tan\frac{\pi nt}{\nu}$, let $F_1=0$, and
+for $\lambda>0$ let
+\[
+I(\lambda)=\frac1\pi\int_0^\infty\frac{\cosh v-\cosh\lambda v}{\sinh v\,\sinh\lambda v}\,dv ,
+\]
+as in~\cite{Fraser}. The reciprocity law \cite[Lemma~3.1]{Fraser} states that for coprime odd
+positive integers $m$ and $\nu$
+\begin{equation}\label{eq:recip}
+\sum_{\substack{0<a<m\\ a\text{ odd}}}\cot\frac{\pi\nu a}{2m}=\frac m\nu\,F_\nu(m)+I\Bigl(\frac\nu m\Bigr).
+\end{equation}
+
+\begin{proposition}\label{prop:decomp}
+Assume~\eqref{eq:recip} for coprime odd $m,\nu$. Then for every odd $k\ge3$
+\[
+A(k)=\Psi(k)+\cT(k),\qquad
+\Psi(k)=\frac2k\sum_{\substack{0<\nu<k\\ \nu\text{ odd}}}\cot\frac{\pi\nu}{2k}\,I\Bigl(\frac\nu k\Bigr),\qquad
+\cT(k)=2\sum_{\substack{3\le\nu<k\\ \nu\text{ odd}}}\cot\frac{\pi\nu}{2k}\,\frac{F_\nu(k)}{\nu}.
+\]
+\end{proposition}
+\begin{proof}
+For odd $k$ the substitution $h=k-a$ turns the inner sum in the proof of Theorem~\ref{thm:bound}
+into $C_k(\nu)=\sum_{0<a<k,\ a\text{ odd}}\cot\frac{\pi\nu a}{2k}$, because
+$\tan(\frac{\pi\nu}2-y)=\cot y$ for odd $\nu$. Let $g=\gcd(\nu,k)$. The reduction step in the proof of
+Lemma~\ref{lem:Tbound} gives $C_k(\nu)=C_{k/g}(\nu/g)$, and the same argument, applied to
+$t\mapsto\tan(\pi kt/\nu)$, which has period $\nu/g$ and is odd, gives $F_\nu(k)=F_{\nu/g}(k/g)$. So
+\eqref{eq:recip} for the coprime pair $(k/g,\nu/g)$ yields
+$C_k(\nu)=\frac k\nu F_\nu(k)+I(\nu/k)$ for every odd $\nu<k$, and the claim follows from
+Lemma~\ref{lem:cottan}.
+\end{proof}
+
+For primes this is \cite[Theorem~4.1(i)]{Fraser}, where it is also shown that
+\begin{equation}\label{eq:c0}
+\Psi(p)=\frac p2\log p+c_0\,p+O(1),\qquad
+c_0=\frac{\gamma+\log(4/\pi)}2+\frac{\log2}6+\frac3{\pi^2}\zeta'(2)=0.23993\ldots,
+\end{equation}
+and the whole difficulty lies in showing $\cT(p)=o(p\log p)$; this uses bounds for Kloosterman sums
+modulo $p$, including the bound of Bourgain and Garaev for short sums~\cite{BGar}. I checked
+Proposition~\ref{prop:decomp} numerically for eleven composite $k$ between $9$ and $1155$; there
+$\Psi(k)-\frac k2\log k-c_0k$ lies between $-0.408$ and $-0.394$. I expect that the proof
+of~\eqref{eq:c0} does not use primality, but I have not checked it line by line. For even $k$ a
+reciprocity law of the same kind should follow from the contour integral of
+$\tan(\pi z/2)\tan(\pi\nu z/2k)$; I have not worked it out.
+
+\section{Conjectures and numerical evidence}\label{sec:conj}
+
+\begin{conjecture}[asymptotic formula]\label{conj:asymp}
+There is $\eta>0$ such that for all $k\ge2$
+\[
+A(k)=\frac k2\log k+O\bigl(k(\log k)^{1-\eta}\bigr),\qquad\text{equivalently}\qquad
+S(k)=\frac k2\log k-\frac{P(k)}{\vtwo(k)+2}+O\bigl(k(\log k)^{1-\eta}\bigr).
+\]
+\end{conjecture}
+
+\begin{conjecture}[positivity]\label{conj:pos}
+$A(k)>0$ for every $k\ge2$; that is, $S(k)>k-1+\frac12[k\text{ odd}]-P(k)/(\vtwo(k)+2)$.
+\end{conjecture}
+
+For primes, Conjecture~\ref{conj:asymp} is Fraser's theorem~\eqref{eq:fraser} with $\eta=\frac1{20}$,
+and Conjecture~\ref{conj:pos} is Conjecture~1.1 of~\cite{BBMXZ}. Section~\ref{sec:half} restates
+Conjecture~\ref{conj:pos} in terms of sums over $h<k/2$. By Proposition~\ref{prop:decomp}, for
+odd $k$ Conjecture~\ref{conj:asymp} amounts to extending~\eqref{eq:c0} and the estimate of $\cT$ from
+prime to composite moduli. The Kloosterman sums that arise are then sums to a composite modulus
+(\cite{BGarRings,Korolev} are the natural places to look), and the terms with $\gcd(\nu,k)>1$ have
+to be treated separately; Fraser's estimate for large divisors along arithmetic progressions is
+already stated for arbitrary moduli.
+
+\paragraph{What Conjecture~\ref{conj:asymp} says about the sign.} For large $k$ it gives $S(k)<0$ if
+$P(k)/k\ge(1+\delta)(\vtwo(k)+2)\frac12\log k$ and $S(k)>0$ if
+$P(k)/k\le(1-\delta)(\vtwo(k)+2)\frac12\log k$, for any fixed $\delta>0$. Since $P(k)\le k\tau(k)$ and
+$\tau(k)=(\log k)^{\log2+o(1)}$ for almost all $k$, it gives $S(k)\sim\frac12k\log k$ for almost all
+$k$. As $P(k)/k=\prod_{p^a\|k}(1+a(1-1/p))$, large prime powers have $S(k)>0$, but two prime factors
+suffice for a negative value: eleven of the $k\le10^5$ with $S(k)<0$ have only two distinct prime
+factors. The first three are $3^5\cdot5^2$, $3^4\cdot5^3$ and $3^6\cdot5^2$, and three of the eleven
+are prime to $5$, namely $3^4\cdot7^3$, $3^5\cdot7^3$ and $3^6\cdot11^2$. Heuristically
+$S(k)<0$ requires about $\log\log k/\log 2$ prime factors, which suggests that the number of
+$k\le x$ with $S(k)<0$ is $x/(\log x)^{\delta_0+o(1)}$ with
+$\delta_0=1-\frac{1+\log\log2}{\log2}=0.0860\ldots$; I state this only as a heuristic.
+
+\paragraph{Evidence.} $A(k)$ was computed exactly for all $k\le10^5$. For $k\le20000$ the sums
+$S(k)$ and $\Sprim(k)$ were computed directly as well; for $20000<k\le10^5$ they are derived from
+$A(k)$ by Theorem~\ref{thm:split} (Section~\ref{sec:comp}). For $2\le k\le10^5$:
+\begin{itemize}
+\item $A(k)>0$ for all $k$. More precisely $A(k)\ge k-1$, with equality only for $k=2,3,5$; $A(k)>k$
+except for $k\in\{2,3,4,5,8\}$; $A(k)>2k$ for $k>314$; and $A(k)>3k$ for $k>5774$. For primes the
+corresponding thresholds are $5$, $233$ and $3119$ \cite{BBMXZ,Fraser}. The last $k\le10^5$ with
+$A(k)\le4k$ is $75074$, too close to the end of the range to suggest a threshold. For odd $k$ the
+positivity of $A(k)$ in this range also follows from the earlier computation of~\cite{Issue}
+(Remark~\ref{rem:credit}).
+\item The fluctuation $F(k)=A(k)/k-\frac12\log k-c_0$ has mean $0.000$ and standard deviation $0.51$
+in every class of $k$ modulo powers of $2$ (Table~\ref{tab:classes}); for the primes in the same
+range the standard deviation is $0.62$. So the constant $c_0$ of the prime case appears to be the
+mean of $A(k)/k-\frac12\log k$ for all $k$.
+\item The prediction $S(k)\approx\frac k2\log k+(c_0+1)k-P(k)/(\vtwo(k)+2)$, that is, $F=0$, has the
+sign of $S(k)$ for $99.43\%$ of all $2\le k\le10^5$. There are $2553$ negative values, $1761$ odd
+and $792$ even; even $k$ are negative less often because of the weight $1/(\vtwo(k)+2)$.
+\item Of the $2553$ negative values, $726$ occur at multiples of $3$ prime to $5$, $342$ at multiples
+of $5$ prime to $3$, $1414$ at multiples of $15$, and $71$ at $k$ prime to $15$. The first three of
+the last kind are $17017$, $19019$ and $23023=7\cdot11\cdot13\cdot23$, with $S(23023)=-6$; there is
+none below $10^4$.
+\end{itemize}
+Table~\ref{tab:examples} lists individual values, including five products of consecutive primes
+beyond $10^5$.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+class of $k$ & number & mean of $F$ & st.\ dev. & min & max & sign predicted & $S(k)<0$\\
+\midrule
+odd & 49750 & $-0.000$ & 0.513 & $-1.96$ & $2.04$ & 99.19\% & 1761\\
+$k\equiv2\pmod4$ & 24875 & $0.000$ & 0.514 & $-1.91$ & $2.00$ & 99.45\% & 579\\
+$k\equiv4\pmod8$ & 12437 & $-0.000$ & 0.514 & $-1.85$ & $1.89$ & 99.80\% & 167\\
+$8\mid k$ & 12438 & $0.000$ & 0.514 & $-1.85$ & $1.79$ & 99.97\% & 46\\
+\midrule
+all & 99500 & $-0.000$ & 0.513 & $-1.96$ & $2.04$ & 99.43\% & 2553\\
+\bottomrule
+\end{tabular}
+\caption{The fluctuation $F(k)=A(k)/k-\frac12\log k-c_0$ for $500<k\le10^5$. ``Sign predicted'' is
+the share of $k$ for which $\frac k2\log k+(c_0+1)k-P(k)/(\vtwo(k)+2)$ has the sign of
+$S(k)$. For $500<k\le20000$ the last row reads $19500$, $-0.000$, $0.511$, $-1.85$, $1.89$,
+$99.33\%$, $356$.}\label{tab:classes}
+\end{table}
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{rlrrrr}
+\toprule
+$k$ & factorization & $S(k)$ & $S(k)/k$ & predicted & $P(k)/k$\\
+\midrule
+945 & $3^3\cdot5\cdot7$ & $-296$ & $-0.313$ & $-0.349$ & 10.03\\
+3465 & $3^2\cdot5\cdot7\cdot11$ & $-7800$ & $-2.251$ & $-2.130$ & 14.89\\
+10125 & $3^4\cdot5^3$ & $-2344$ & $-0.232$ & $-0.382$ & 12.47\\
+10395 & $3^3\cdot5\cdot7\cdot11$ & $-40726$ & $-3.918$ & $-3.708$ & 19.15\\
+15015 & $3\cdot5\cdot7\cdot11\cdot13$ & $-61606$ & $-4.103$ & $-4.179$ & 20.45\\
+17325 & $3^2\cdot5^2\cdot7\cdot11$ & $-79784$ & $-4.605$ & $-4.635$ & 21.51\\
+75075 & $3\cdot5^2\cdot7\cdot11\cdot13$ & $-610774$ & $-8.136$ & $-7.920$ & 29.55\\
+17017 & $7\cdot11\cdot13\cdot17$ & $-2364$ & $-0.139$ & $-0.507$ & 13.24\\
+19019 & $7\cdot11\cdot13\cdot19$ & $-20578$ & $-1.082$ & $-0.472$ & 13.28\\
+2310 & $2\cdot3\cdot5\cdot7\cdot11$ & $-601$ & $-0.260$ & $-0.206$ & 15.95\\
+4620 & $2^2\cdot3\cdot5\cdot7\cdot11$ & $949$ & $0.205$ & $0.141$ & 21.27\\
+18480 & $2^4\cdot3\cdot5\cdot7\cdot11$ & $16935$ & $0.916$ & $0.834$ & 31.91\\
+\midrule
+255255 & $3\cdot5\cdots17$ & $-3115682$ & $-12.206$ & $-12.388$ & 39.71\\
+4849845 & $3\cdot5\cdots19$ & $-143828928$ & $-29.656$ & $-29.724$ & 77.32\\
+111546435 & $3\cdot5\cdots23$ & $-7254572114$ & $-65.036$ & $-65.136$ & 151.28\\
+223092870 & $2\cdot3\cdot5\cdots23$ & $-14467970153$ & $-64.852$ & $-64.790$ & 226.92\\
+3234846615 & $3\cdot5\cdots29$ & $-442140174010$ & $-136.680$ & $-136.485$ & 297.35\\
+\midrule
+4782969 & $3^{14}$ & $17089288$ & $3.573$ & $3.764$ & 10.33\\
+2097152 & $2^{21}$ & $14969103$ & $7.138$ & $8.018$ & 11.50\\
+3992003 & $1997\cdot1999$ & $25892038$ & $6.486$ & $6.841$ & 4.00\\
+\bottomrule
+\end{tabular}
+\caption{Exact values of $S(k)$. ``Predicted'' is $\frac12\log k+c_0+1-P(k)/(k(\vtwo(k)+2))$, the value
+of $S(k)/k$ for $F(k)=0$; the two columns differ by $F(k)$, whose standard deviation is about
+$0.5$. The value $75075$ gives the smallest $S(k)/k$ among $k\le10^5$, and $17325$ among
+$k\le20000$; $17017$ and $19019$ are the two smallest $k$ prime to $15$ with
+$S(k)<0$.}\label{tab:examples}
+\end{table}
+
+\begin{remark}[primitive sums]
+By Theorem~\ref{thm:split}(b) and M\"obius inversion, Conjecture~\ref{conj:asymp} can be stated for the
+primitive sums. Let $\theta(n)=\sum_{p\mid n,\ p>2}\frac{\log p}{p-1}$, and $\epsilon_n=1$ for odd $n$,
+$\epsilon_n=2$ for even $n$. The expected main term is
+$\Sprim(n)\approx\epsilon_n\frac{\varphi(n)}2\bigl(\log n+\theta(n)\bigr)$; these terms add up to exactly
+$\frac k2\log k$ in Theorem~\ref{thm:split}(b), because
+$\sum_{d\mid n}\varphi(d)\bigl(\log d+\sum_{p\mid d}\frac{\log p}{p-1}\bigr)=n\log n$ for every $n$. For
+$200<n\le10^5$ the mean of $\Sprim(n)/(\epsilon_n\varphi(n)/2)-\log n-\theta(n)$ is $0.479$ over the odd
+primes, $0.480$ over the odd composite $n$ and $0.480$ over the even $n$; the value suggested by
+\eqref{eq:c0} is $2c_0=0.4799$.
+\end{remark}
+
+\FloatBarrier
+\section{\texorpdfstring{$A(k)$}{A(k)} as a sum over half of the range}\label{sec:half}
+
+For $k\ge2$ and an integer $h$ put
+\[
+b_k(h)=\sum_{\substack{0<j<k\\ j\text{ odd}}}(-1)^{\lfloor hj/k\rfloor},
+\]
+and define the half-range sums
+\begin{equation}\label{eq:rest}
+\rest(k)=\sum_{h=2}^{(k-1)/2}b_k(h)\quad(k\text{ odd}),\qquad
+\reste(k)=\sum_{\substack{3\le h<k/2\\ h\text{ odd}}}b_k(h)\quad(k\text{ even}).
+\end{equation}
+For odd $k$ this is the quantity
+$\rest(k)=\sum_{h=2}^{(k-1)/2}\sum_{i=1}^{(k-1)/2}(-1)^{\lfloor h(2i-1)/k\rfloor}$ of~\cite{Issue}.
+
+\begin{lemma}[reflection in $h$]\label{lem:reflect}
+Let $k\ge2$, $1\le h\le k-1$ and $g=\gcd(h,k)$. Then
+\[
+S(h,k)+S(k-h,k)=2\,b_k(h)-2\,c_k(h),\qquad c_k(h)=\sum_{m=1}^{g-1}(-1)^{mh/g}.
+\]
+Explicitly, $c_k(h)=g-1$ if $h/g$ is even, $c_k(h)=0$ if $h/g$ and $g$ are odd, and $c_k(h)=-1$ if
+$h/g$ is odd and $g$ is even.
+\end{lemma}
+\begin{proof}
+For $1\le j\le k-1$ write $u_j=(-1)^{\lfloor hj/k\rfloor}$ and $\delta_j=[\,k\mid hj\,]$. Since
+$\lfloor(k-h)j/k\rfloor=j-\lceil hj/k\rceil=j-\lfloor hj/k\rfloor-1+\delta_j$, the term of $j$ in
+$S(k-h,k)$ is $(-1)^{j+1+\lfloor(k-h)j/k\rfloor}=(-1)^{\delta_j}u_j=(1-2\delta_j)u_j$. Hence
+\[
+S(h,k)+S(k-h,k)=\sum_{j=1}^{k-1}\bigl((-1)^{j+1}+1\bigr)u_j-2\sum_{j=1}^{k-1}\delta_ju_j
+=2\,b_k(h)-2\sum_{\substack{1\le j<k\\ k\mid hj}}(-1)^{hj/k}.
+\]
+The $j$ with $k\mid hj$ are $j=mk/g$ with $1\le m\le g-1$, and then $hj/k=mh/g$. If $h/g$ is even,
+every term of $c_k(h)$ equals $1$; if $h/g$ is odd, $c_k(h)=\sum_{m=1}^{g-1}(-1)^m$.
+\end{proof}
+
+\begin{proposition}[half-range form]\label{prop:half}
+\begin{itemize}
+\item[(a)] Let $k\ge3$ be odd. Then
+\[
+S(k)=k-1+2\rest(k)-2\sum_{\substack{0<h<k/2\\ h\text{ even}}}\bigl(\gcd(h,k)-1\bigr)
+\qquad\text{and}\qquad
+A(k)=k-1+E(k)+2\rest(k),
+\]
+where
+\[
+E(k)=\sum_{0<h<k/2}(-1)^{h+1}\bigl(\gcd(h,k)-1\bigr)
+=\sum_{\substack{d\mid k,\ d>1\\ k/d\equiv3\ (\mathrm{mod}\ 4)}}\varphi(d)\ \ge0 .
+\]
+\item[(b)] Let $k\ge4$ be even. Then $A(k)=k+[\,k\equiv2\ (\mathrm{mod}\ 4)\,]+2\reste(k)$.
+\end{itemize}
+\end{proposition}
+\begin{proof}
+(a) The pairs $\{h,k-h\}$ with $0<h<k/2$ partition $\{1,\dots,k-1\}$. As $k$ is odd,
+$g=\gcd(h,k)$ is odd and $h/g\equiv h\pmod2$, so Lemma~\ref{lem:reflect} gives
+$c_k(h)=(\gcd(h,k)-1)[\,h\text{ even}\,]$. Summing the lemma over $0<h<k/2$ and using
+$b_k(1)=\frac{k-1}2$ gives the formula for $S(k)$. By the symmetry $\gcd(k-h,k)=\gcd(h,k)$ and
+Theorem~\ref{thm:split}(a),
+\[
+\sum_{0<h<k/2}\bigl(\gcd(h,k)-1\bigr)=\tfrac12\bigl(P(k)-k\bigr)-\tfrac12(k-1)=-B(k).
+\]
+Therefore
+$A(k)=S(k)-B(k)=k-1+2\rest(k)+\sum_{0<h<k/2}\bigl(\gcd(h,k)-1\bigr)\bigl(1-2[\,h\text{ even}\,]\bigr)$,
+which is the first expression for $E(k)$. For the second, write
+$\gcd(h,k)-1=\sum_{d\mid\gcd(h,k),\ d>1}\varphi(d)$. For a divisor $d>1$ of $k$ the multiples of $d$
+below $k/2$ are $h=td$ with $1\le t\le T$, where $T=\frac12(k/d-1)$, and $(-1)^{td+1}=(-1)^{t+1}$
+because $d$ is odd. The sum $\sum_{t=1}^{T}(-1)^{t+1}$ is $1$ for odd $T$, that is, for
+$k/d\equiv3\pmod4$, and $0$ for even $T$.
+
+(b) For even $k$, $A(k)$ is the sum of $S(h,k)$ over the odd $h$. The map $h\mapsto k-h$ permutes the
+odd $h$, and it fixes $h=k/2$ if $k\equiv2\pmod4$. For odd $h$ both $g$ and $h/g$ are odd, so
+$c_k(h)=0$ and $S(h,k)+S(k-h,k)=2\,b_k(h)$ by Lemma~\ref{lem:reflect}. For $h=k/2$ with $k/2$ odd
+this reads $S(k/2,k)=b_k(k/2)=\sum_{0<j<k,\ j\text{ odd}}(-1)^{(j-1)/2}=1$, an alternating sum with an
+odd number of terms. Hence
+$A(k)=2\sum_{0<h<k/2,\ h\text{ odd}}b_k(h)+[\,k\equiv2\ (\mathrm{mod}\ 4)\,]$, and $b_k(1)=k/2$.
+\end{proof}
+
+\begin{remark}[the term $E(k)$]\label{rem:E}
+Let $\chi$ be the non-principal character modulo $4$. For odd $q$ we have
+$[\,q\equiv3\ (\mathrm{mod}\ 4)\,]=\frac12(1-\chi(q))$, so
+\[
+E(k)=\frac{k-g(k)}2-[\,k\equiv3\ (\mathrm{mod}\ 4)\,],\qquad g(k)=\sum_{q\mid k}\chi(q)\,\varphi(k/q);
+\]
+the last term removes the divisor $q=k$, which corresponds to $d=1$ and is not counted in $E(k)$. The
+function $g$ is multiplicative, with $g(p^a)=p^a$ for $p\equiv1\pmod4$ and
+$g(p^a)=\bigl((p-1)p^a+2(-1)^a\bigr)/(p+1)$ for $p\equiv3\pmod4$. As $g(k)\ge1$, it follows that
+$0\le E(k)\le\frac{k-1}2$. Moreover $E(k)=0$ if and only if $k$ is prime or every prime factor of
+$k$ is $\equiv1\pmod4$: a composite $k$ with a prime factor $p\equiv3\pmod4$ has the divisor
+$d=k/p>1$ in the sum. So $A(k)=k-1+2\rest(k)$ holds for these $k$ and for no other odd $k$; for
+example $E(9)=2$ and $E(15)=4$.
+\end{remark}
+
+\begin{remark}[an earlier computation]\label{rem:credit}
+For an odd prime $k$, Proposition~\ref{prop:half}(a) reads $S(k)=k-1+2\rest(k)$. This identity is
+stated in~\cite{Issue}, which also observes that it fails for composite $k$. Part~(a) shows what
+replaces it: for $S(k)$ a gcd-sum over the even $h<k/2$, and for $A(k)$ the non-negative term
+$E(k)$. The computation reported in~\cite{Issue}, namely $\rest(k)\ge0$ for every odd $k\le10^5$ with
+equality only for $k=5$ and $k=9$ (the sum $\rest(3)$ is empty), therefore gives
+\[
+A(k)\ge k-1+E(k)>0\qquad\text{for all odd }k\text{ with }3\le k\le10^5 .
+\]
+So for odd $k$ the numerical evidence for Conjecture~\ref{conj:pos} in this range was public before
+this note, although not in terms of $A(k)$. The table of $A(k)$ of Section~\ref{sec:comp} agrees with
+it: through Proposition~\ref{prop:half}(a) it gives $\rest(k)\ge0$ for all odd $k$ with
+$3\le k\le10^5$, and $\rest(k)=0$ exactly for $k=3,5,9$. For even $k$ it gives, through part~(b),
+$\reste(k)\ge0$ for all even $k$ with $4\le k\le10^5$, and $\reste(k)=0$ exactly for $k=4,6,8,14$. I
+found no earlier computation for even $k$.
+\end{remark}
+
+\begin{remark}[a sharper question, and Dedekind sums]\label{rem:strong}
+In the range computed, the half-range sums themselves are non-negative, which is more than
+Conjecture~\ref{conj:pos} asks: $A(k)\ge k-1+E(k)$ for odd $k$ and
+$A(k)\ge k+[\,k\equiv2\ (\mathrm{mod}\ 4)\,]$ for even $k\ge4$. Whether $\rest(k)\ge0$ and
+$\reste(k)\ge0$ for all $k$ is a natural sharper question; for odd primes, $\rest(k)\ge0$ is the
+bound to which~\cite{Issue} reduces Conjecture~1.1 of~\cite{BBMXZ}. For large $k$ both inequalities would follow from
+Conjecture~\ref{conj:asymp}: by Proposition~\ref{prop:half} and Remark~\ref{rem:E}, that conjecture
+with $\eta\le1$ is equivalent to
+$\rest(k)=\frac k4\log k+O\bigl(k(\log k)^{1-\eta}\bigr)$ for odd $k$ together with the same formula
+for $\reste(k)$ at even $k$.
+
+Proposition~\ref{prop:half} also shows what kind of statement the two conjectures make. The sum of
+the Dedekind sums $s(a,b)$ over a full period of $a$ vanishes, but sums over half of the range are
+biased: confirming a conjecture of Ito~\cite{Ito}, Minelli, Sourmelidis and Technau~\cite{MST}
+proved that the sum of $s(a,b)$ over the reduced fractions $a/b\in[0,\frac12)$ with $b\le Q$,
+divided by the number of all reduced fractions in $[0,1)$ with denominator at most $Q$, equals
+$\frac1{16}\log Q+O(1)$. That is a statement on average over the modulus.
+Conjectures~\ref{conj:asymp} and~\ref{conj:pos} assert a logarithmic bias of the same kind for
+Hardy sums at every single modulus, and for prime moduli Fraser's theorem~\eqref{eq:fraser}
+establishes it. First moments of Hardy sums in one variable at a fixed modulus have been
+considered hard: Liu and Xu~\cite{LiuXu} call an asymptotic formula for $\sum_{a\le N}S(a,p)$ with
+$1<N<p$ ``very difficult'' and study sums over two variables instead.
+\end{remark}
+
+\section{Computations}\label{sec:comp}
+
+All values are exact. Since $j+\lfloor hj/k\rfloor=\lfloor(h+k)j/k\rfloor$ and
+$(-1)^n=1-2n+4\lfloor n/2\rfloor$,
+\[
+S(h,k)=-(k-1)+2\sum_{j=1}^{k-1}\Bigl\lfloor\frac{(h+k)j}{k}\Bigr\rfloor-4\sum_{j=1}^{k-1}\Bigl\lfloor\frac{(h+k)j}{2k}\Bigr\rfloor ,
+\]
+and each floor sum costs $O(\log k)$ operations by the Euclidean algorithm; the first one also has
+the closed form $\frac{k(k-1)}2+\frac12\bigl((h-1)(k-1)+\gcd(h,k)-1\bigr)$. All $k\le20000$ take $18$
+seconds on two processor cores, and $k=3234846615$ takes $141$ seconds with $128$-bit intermediate
+products. The table of $A(k)$ for all $k\le10^5$ comes from a second program, which uses the same
+formula and takes three minutes on two cores.
+
+\paragraph{Checks.}
+\begin{itemize}
+\item The program agrees with the definition for all $k\le60$. It reproduces the $151$ negative
+values for $k\le10^4$ of~\cite{BBMXZ} with their split into $39$, $8$ and $104$ values according to
+divisibility by $3$ and $5$, and the ten negative values printed there.
+\item The second program agrees with the definition of $S(h,k)$ for all $79800$ pairs with
+$k\le400$, and a second run reproduced its table of $A(k)$, $k\le10^5$, exactly. From that table
+and Theorem~\ref{thm:split} one recovers Table~\ref{tab:classes} of the third version of this note
+($500<k\le20000$), the values of Table~\ref{tab:examples} for $k\le20000$, the count of $151$
+negative values with its split, and $S(17017)=-2364$, $S(19019)=-20578$, the two values printed in
+the third arXiv version of~\cite{BBMXZ}. For $k\le150$ the values of $A(k)$, $S(k)$ and $\Sprim(k)$
+obtained from the table agree with the definitions.
+\item Theorem~\ref{thm:split}(a) and (b): exact for all $k\le20000$.
+\item Lemma~\ref{lem:cottan}: all $2025$ pairs with $k\le90$ and $h+k$ odd, error below $10^{-11}$.
+Lemma~\ref{lem:Tbound}: all $k\le200$ and all odd $\nu<2k$. Theorem~\ref{thm:bound}: all $k\le20000$;
+the largest value of $|A(k)|\,k/(2C(k)^2)$ is $1$, at $k=2$ and $k=4$.
+\item Proposition~\ref{prop:decomp}: $k=9,15,21,25,27,45,105,225,315,945,1155$, with $I$ computed by
+numerical quadrature; agreement to $10^{-8}$.
+\item Lemma~\ref{lem:reflect} and Proposition~\ref{prop:half}: computed from the definitions for all
+$2001000$ pairs $(h,k)$ with $k\le2001$, with no exception. The half-range sums $\rest(k)$ and
+$\reste(k)$ computed from the definition agree with those derived from the table of $A(k)$ for all
+$3\le k\le5000$. Remark~\ref{rem:E}: the closed form of $E(k)$, the bound $E(k)\le\frac{k-1}2$ and
+the description of the zeros of $E$, for all odd $k\le10^5$.
+\item The program for large $k$ agrees with the table on $418$ values of $k\le20000$, and its floor
+sums agree with arbitrary-precision arithmetic for $3007$ values of $h$ at $k=3234846615$.
+\end{itemize}
+
+\begin{thebibliography}{99}
+
+\bibitem{BBMXZ} B.~C.~Berndt, R.~N.~Bhat, J.~L.~Meyer, L.~Xie and A.~Zaharescu, An arithmetic sum
+associated with the classical theta function, \emph{Results in Mathematics} 81 (2026), Paper No.~25,
+\href{https://doi.org/10.1007/s00025-025-02584-2}{doi:10.1007/s00025-025-02584-2};
+\href{https://arxiv.org/abs/2501.03234}{arXiv:2501.03234} (version~1 of 10 December 2024,
+version~3 of 9 January 2026).
+
+\bibitem{BG84} B.~C.~Berndt and L.~A.~Goldberg, Analytic properties of arithmetic sums arising in the
+theory of the classical theta-functions, \emph{SIAM Journal on Mathematical Analysis} 15 (1984),
+143--150, \href{https://doi.org/10.1137/0515011}{doi:10.1137/0515011}.
+
+\bibitem{BGar} J.~Bourgain and M.~Z.~Garaev, Sumsets of reciprocals in prime fields and multilinear
+Kloosterman sums, \emph{Izvestiya: Mathematics} 78 (2014), 656--707.
+
+\bibitem{BGarRings} J.~Bourgain and M.~Z.~Garaev, Kloosterman sums in residue rings, \emph{Acta
+Arithmetica} 164 (2014), 43--64.
+
+\bibitem{FC} {\raggedright Google DeepMind, \emph{formal-conjectures}, file
+\path{FormalConjectures/Arxiv/2501.03234/ArithmeticSumS.lean}, commit \texttt{9097e2f}.
+\url{https://github.com/google-deepmind/formal-conjectures}.\par}
+
+\bibitem{Fraser} S.~Fraser, An asymptotic formula for a theta-function sum and a conjecture of
+Berndt, Bhat, Meyer, Xie and Zaharescu, preprint with a Lean formalization, November 2026.
+\url{https://github.com/samsonmaximus/theta-sum}; Zenodo version of 4 November 2026,
+\href{https://doi.org/10.5281/zenodo.23935368}{doi:10.5281/zenodo.23935368}.
+
+\bibitem{Ito} H.~Ito, A density result for elliptic Dedekind sums, \emph{Acta Arithmetica} 112
+(2004), 199--208, \href{https://doi.org/10.4064/aa112-2-7}{doi:10.4064/aa112-2-7}. (Cited as
+in~\cite{MST}; not read.)
+
+\bibitem{Korolev} M.~A.~Korolev, Karatsuba's method for estimating Kloosterman sums, \emph{Sbornik:
+Mathematics} 207 (2016), 1142--1158.
+
+\bibitem{LiuXu} L.~Liu and Z.~Xu, Mean value of the Hardy sums over short intervals, \emph{AIMS
+Mathematics} 5 (2020), 5551--5563,
+\href{https://doi.org/10.3934/math.2020356}{doi:10.3934/math.2020356}.
+
+\bibitem{MST} P.~Minelli, A.~Sourmelidis and M.~Technau, Bias in the number of steps in the
+Euclidean algorithm and a conjecture of Ito on Dedekind sums, \emph{Mathematische Annalen} 387
+(2023), 291--320,
+\href{https://doi.org/10.1007/s00208-022-02452-2}{doi:10.1007/s00208-022-02452-2}.
+
+\bibitem{Issue} {\raggedright Stayfoool (GitHub user name), issue~7589 of the repository
+of~\cite{FC}, opened 24 October 2026: a reduction of the conjectures of~\cite{BBMXZ} for primes to
+lower bounds for the half-range sum $\rest(k)$, with verification programs.
+\url{https://github.com/google-deepmind/formal-conjectures/issues/7589}; programs at
+\url{https://gist.github.com/Stayfoool/7ac48ab72927a2a306151e4ff94dc3e1}.\par}
+
+\bibitem{Yu1} Y.~Yu, $S(k)$ positivity conjecture: a modulo $64$ formula for odd prime powers,
+preprint, Zenodo, 1 December 2026.
+\href{https://doi.org/10.5281/zenodo.24712483}{doi:10.5281/zenodo.24712483}. (Record page only; not
+read in full.)
+
+\bibitem{Yu2} Y.~Yu, The arithmetic-sum positivity problem (arXiv:2501.03234): a modulo-$32$ formula
+for all odd moduli, preprint, Zenodo, 1 December 2026.
+\href{https://doi.org/10.5281/zenodo.24712485}{doi:10.5281/zenodo.24712485}.
+
+\end{thebibliography}
+
+\end{document}
