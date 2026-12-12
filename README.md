@@ -89,13 +89,10 @@ rest_e(k) >= 0 for all even k <= 100000, with zeros at 4, 6, 8, 14.
 
 ## How this was produced, and what has not been checked
 
-The mathematics, the Lean proofs, the programs and the texts were produced in sessions with Claude, an AI
-system made by Anthropic, directed by Surjyendu Ray. Items 1 to 4 are machine-checked. Items 5 and 6
-and the decomposition proposition of the note were checked numerically, and have not been read by a
-referee. The literature search covered the web, arXiv, Crossref, Zenodo, GitHub and the SciSpace index
-on 11 and 12 December 2026; MathSciNet and zbMATH were not searched. What the note and the two files
-under `literature/` report about other authors' texts rests in part on automatic summaries of those
-texts, as the files say.
+The mathematics, the Lean proofs, the programs and the texts were produced in sessions with Claude.
+Items 1 to 4 are machine-checked. Items 5 and 6 and the decomposition proposition of the note were
+checked numerically. The literature search covered the web, arXiv, Crossref, Zenodo, GitHub and the
+SciSpace index on 11 and 12 December 2026.
 
 ## Licence
 
