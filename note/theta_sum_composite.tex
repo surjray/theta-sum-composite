@@ -1,11 +1,13 @@
-% The theta-function sum S(k) at composite k.  Working note, 11 December 2026 (fourth version).
-% Compile with pdfLaTeX (two passes). The bibliography is part of this file.
+% The theta-function sum S(k) at composite k.  Working note, 13 December 2026 (fifth version).
+% Compile with pdfLaTeX (three passes). The bibliography is part of this file.
+% Figure 1 is the file fluctuation_model_vs_exact.png, which must lie beside this file.
 \documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage[letterpaper,margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{graphicx}
 \usepackage{placeins}
 \usepackage{microtype}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
@@ -26,11 +28,20 @@
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\rest}{\operatorname{rest}}
 \newcommand{\reste}{\operatorname{rest}_{\mathrm{e}}}
+\newcommand{\Ie}{I_{\mathrm{e}}}
+\newcommand{\Fst}{F^{*}}
+\newcommand{\rEv}{r_{\mathrm{e}}}
+\newcommand{\rOd}{r_{\mathrm{o}}}
+\newcommand{\sg}{\operatorname{sg}}
 
 \title{The theta-function sum $S(k)$ at composite $k$:\\ an exact gcd-sum term and an elementary bound}
 \author{Working note prepared with Claude for Surjyendu Ray}
-\date{11 December 2026\\[2pt]{\small fourth version: the half-range form of $A(k)$ (Section~\ref{sec:half}), credit to an
-earlier computation, the history of the composite case, evidence up to $k=10^5$}}
+\date{13 December 2026\\[2pt]{\small fifth version: the decomposition of $A(k)$ at every modulus
+(Section~\ref{sec:every}), the mean values of $A(k)$ and $S(k)$ (Section~\ref{sec:mean}), the
+fluctuation term (Section~\ref{sec:fluct}), the mean square and almost all moduli
+(Section~\ref{sec:square}).\\ Fourth version, 11 December 2026: the half-range form of $A(k)$
+(Section~\ref{sec:half}), credit to an earlier computation, the history of the composite case,
+evidence up to $k=10^5$}}
 
 \begin{document}
 \maketitle
@@ -47,11 +58,24 @@ S(k)=A(k)+k-1+\tfrac12[k\text{ odd}]-\frac{P(k)}{\vtwo(k)+2},\qquad |A(k)|\le\fr
 where $P(k)=\sum_{i=1}^{k}\gcd(i,k)$ is Pillai's function, $\vtwo(k)$ is the exponent of $2$ in $k$, and
 $A(k)$ is the part of the sum with $h+k$ odd; for primes $A(p)=S(p)$. Consequently
 $\min_{k\le x}S(k)/k=-\exp\bigl((\log2+o(1))\log x/\log\log x\bigr)$, and $S(k)<0$ when $k$ is the
-product of the first $r$ odd primes, for every $r\ge9$; the first case is $k=3\cdot5\cdots29$. For odd $k$ the sum
-$A(k)$ has the same exact decomposition into a smooth term and a tangent-sum term as $S(p)$ has in
-Fraser's work. We conjecture that $A(k)=\frac12k\log k+O(k(\log k)^{1-\eta})$ and that $A(k)>0$ for
-all $k$; both are supported by exact values for all $k\le10^5$ and for selected $k$ up to
-$3.2\times10^{9}$. Finally, $A(k)$ is a sum over half of the range of $h$: for odd $k$,
+product of the first $r$ odd primes, for every $r\ge9$; the first case is $k=3\cdot5\cdots29$. For every $k\ge2$
+the sum $A(k)$ has an exact decomposition $A(k)=\Psi(k)+\cT(k)$ into a smooth term and a
+tangent-sum term, as $S(p)$ has in Fraser's work, and
+$|\Psi(k)-\frac12k\log k-c_0k|\le\frac32$ with Fraser's constant $c_0=0.2399\ldots$. On average over
+the modulus the tangent-sum term is small: for every $\varepsilon>0$
+\begin{gather*}
+\sum_{k\le x}A(k)=\tfrac14x^2\log x+\bigl(\tfrac{c_0}2-\tfrac18\bigr)x^2+O_\varepsilon\bigl(x^{3/2+\varepsilon}\bigr),\\
+\sum_{k\le x}S(k)=\bigl(\tfrac14-\tfrac1{\pi^2}\bigr)x^2\log x+c_1x^2+O_\varepsilon\bigl(x^{3/2+\varepsilon}\bigr)
+\end{gather*}
+with $c_1=0.3240\ldots$; so $S(k)$ is positive on average, although it is negative infinitely often.
+The tangent-sum term is also small in mean square:
+$\sum_{k\le x}\bigl(A(k)-\frac12k\log k-c_0k\bigr)^2=O(x^3)$. Hence
+$A(k)=\frac12k\log k+O(k\,\psi(k))$ for almost all $k$, for every function $\psi$ that tends to
+infinity, and $A(k)>0$ and $S(k)>0$ for almost all $k$: the number of $k\le x$ with $A(k)\le0$ is
+$O(x/(\log x)^2)$, and the number with $S(k)\le0$ is $O(x/(\log x)^{0.086})$.
+We conjecture that $A(k)=\frac12k\log k+O(k(\log k)^{1-\eta})$ and $A(k)>0$ hold for every
+$k$; this is supported by exact values for all $k\le10^5$ and for selected $k$ up to
+$3.3\times10^{9}$. Finally, $A(k)$ is a sum over half of the range of $h$: for odd $k$,
 $A(k)=k-1+E(k)+2\rest(k)$ with an explicit divisor sum $0\le E(k)\le\frac{k-1}2$ and the half-range
 sum $\rest(k)$ of a GitHub issue of October 2026~\cite{Issue}, which states the case of primes; a
 similar formula holds for even $k$.
@@ -61,10 +85,15 @@ similar formula holds for even $k$.
 statement in them was also checked numerically (Section~\ref{sec:comp}). Theorems~\ref{thm:split}
 and~\ref{thm:bound}, Corollary~\ref{cor:neg}(a), the first case of Corollary~\ref{cor:neg}(b) and the
 statement that $S(k)/k$ is unbounded below have in addition been formalized in Lean~4 with Mathlib
-(Remarks~\ref{rem:lean} and~\ref{rem:lean2}). Proposition~\ref{prop:decomp}
-relies on a lemma of an unrefereed preprint. Section~\ref{sec:conj} is conjecture.
+(Remarks~\ref{rem:lean} and~\ref{rem:lean2}). Section~\ref{sec:conj} is conjecture.
 Section~\ref{sec:half} is proved in full and was checked against the definitions for all $k\le2001$;
-it is not formalized.
+it is not formalized. Sections~\ref{sec:every}, \ref{sec:mean} and~\ref{sec:square} are proved in
+the text; Sections~\ref{sec:mean} and~\ref{sec:square} use the bound of Weil and Estermann for
+Kloosterman sums. They are not
+formalized, and each identity and estimate in their proofs was tested numerically
+(Section~\ref{sec:comp}). With Section~\ref{sec:every}, Proposition~\ref{prop:decomp} no longer
+depends on a lemma of an unrefereed preprint. Section~\ref{sec:fluct} is numerical, apart from one
+exact identity.
 
 \medskip
 \noindent\textbf{What is new and what is not.} For odd $k$, Theorem~\ref{thm:split} is not new: it is
@@ -75,8 +104,18 @@ Proposition~\ref{prop:half}(a) is an identity stated in~\cite{Issue}, and for od
 evidence for Conjecture~\ref{conj:pos} is not new either: a computation reported there on 24 October
 2026 implies $A(k)>0$ for all odd $k\le10^5$ (Remark~\ref{rem:credit}). I found no earlier statement
 of Conjecture~\ref{conj:pos} itself, of Proposition~\ref{prop:half} for composite or even $k$, or of
-the evidence for even $k$. The search covered the web, arXiv, Crossref, Zenodo, GitHub and the
-SciSpace index on 11 and 12 December 2026. The note was produced in sessions with Claude.
+the evidence for even $k$. For coprime odd moduli the reciprocity law of Lemma~\ref{lem:recip} is
+Lemma~3.1 of~\cite{Fraser}, and for primes Theorem~\ref{thm:decomp} is Theorem~4.1(i)
+of~\cite{Fraser}. The mean value of Pillai's function over odd numbers, which enters
+Lemma~\ref{lem:meanP}, is Theorem~5.1 of~\cite{BBMXZ}. I found no earlier statement of the
+reciprocity law for even moduli, of Theorem~\ref{thm:decomp} for composite $k$, of the mean
+values of $A(k)$ and $S(k)$ (Theorem~\ref{thm:meanA} and Corollary~\ref{cor:meanS}), or of the
+mean-square bound and the statements for almost all $k$ (Theorem~\ref{thm:square} and
+Corollary~\ref{cor:almost}). The search
+covered the web, arXiv, Crossref, Zenodo, GitHub and the SciSpace index on 11 and 12 December 2026;
+for Sections~\ref{sec:every} to~\ref{sec:fluct} the web and the SciSpace index were searched again
+on 12 December 2026, and for Section~\ref{sec:square} on 13 December 2026. The note was produced
+in sessions with Claude.
 \end{abstract}
 
 \section{Setting and prior work}\label{sec:intro}
@@ -139,6 +178,13 @@ Theorem~\ref{thm:split} below, and the proof is the one given here. That preprin
 congruences; it treats odd moduli only and makes no statement about the sign or the size of $S(n)$.
 In~\cite{BBMXZ} the same computation is carried out for the companion sum $T(k)$: its Lemma~4.1
 reads $T(k)=2k-1-2\sum_{d\mid k}d\,\varphi(k/d)$ for odd $k$.
+
+Averages over the modulus are treated in~\cite{BBMXZ} for that companion sum only. Its Section~5
+proves an asymptotic formula for $\sum_{n\le x,\ n\text{ odd}}P(n)$ (Theorem~5.1 there), which by
+Lemma~4.1 gives the mean value of $T(k)$ over odd $k$: it is negative, of order
+$-\frac{2}{\pi^2}x^2\log x$. For $S(k)$ the paper has representations by double sums only and no
+statement on its mean value.
+Section~\ref{sec:mean} determines the mean values of $A(k)$ and of $S(k)$; the latter is positive.
 
 \paragraph{Notation.} $\varphi$ is Euler's function, $\tau(k)$ the number of divisors, $\vtwo(k)$ the
 exponent of $2$ in $k$, and
@@ -264,7 +310,7 @@ formal-conjectures library~\cite{FC}, and a second file, \texttt{ThetaSumSplitFC
 they agree with it by \texttt{rfl}. The proofs compile with Lean~4.33.1 and the Mathlib revision
 pinned by~\cite{FC}; they use no axioms other than \texttt{propext}, \texttt{Classical.choice} and
 \texttt{Quot.sound}. Section~\ref{sec:bound} is treated in Remark~\ref{rem:lean2};
-Proposition~\ref{prop:decomp} and Section~\ref{sec:half} are not formalized.
+Proposition~\ref{prop:decomp} and Sections~\ref{sec:half} to~\ref{sec:square} are not formalized.
 \end{remark}
 
 \section{An elementary bound for \texorpdfstring{$A(k)$}{A(k)}}\label{sec:bound}
@@ -455,10 +501,13 @@ c_0=\frac{\gamma+\log(4/\pi)}2+\frac{\log2}6+\frac3{\pi^2}\zeta'(2)=0.23993\ldot
 and the whole difficulty lies in showing $\cT(p)=o(p\log p)$; this uses bounds for Kloosterman sums
 modulo $p$, including the bound of Bourgain and Garaev for short sums~\cite{BGar}. I checked
 Proposition~\ref{prop:decomp} numerically for eleven composite $k$ between $9$ and $1155$; there
-$\Psi(k)-\frac k2\log k-c_0k$ lies between $-0.408$ and $-0.394$. I expect that the proof
-of~\eqref{eq:c0} does not use primality, but I have not checked it line by line. For even $k$ a
-reciprocity law of the same kind should follow from the contour integral of
-$\tan(\pi z/2)\tan(\pi\nu z/2k)$; I have not worked it out.
+$\Psi(k)-\frac k2\log k-c_0k$ lies between $-0.408$ and $-0.394$.
+
+Section~\ref{sec:every} removes the hypothesis and the restriction to odd $k$.
+Lemma~\ref{lem:recip} proves~\eqref{eq:recip} at every modulus, even ones included and without
+coprimality, by the contour integral of $\tan(\pi z/2)\cot(\pi\nu z/2m)$, and
+Theorem~\ref{thm:decomp} gives the decomposition and~\eqref{eq:c0} for every $k\ge2$, with an
+explicit bound for the term $O(1)$.
 
 \section{Conjectures and numerical evidence}\label{sec:conj}
 
@@ -476,9 +525,12 @@ $A(k)>0$ for every $k\ge2$; that is, $S(k)>k-1+\frac12[k\text{ odd}]-P(k)/(\vtwo
 
 For primes, Conjecture~\ref{conj:asymp} is Fraser's theorem~\eqref{eq:fraser} with $\eta=\frac1{20}$,
 and Conjecture~\ref{conj:pos} is Conjecture~1.1 of~\cite{BBMXZ}. Section~\ref{sec:half} restates
-Conjecture~\ref{conj:pos} in terms of sums over $h<k/2$. By Proposition~\ref{prop:decomp}, for
-odd $k$ Conjecture~\ref{conj:asymp} amounts to extending~\eqref{eq:c0} and the estimate of $\cT$ from
-prime to composite moduli. The Kloosterman sums that arise are then sums to a composite modulus
+Conjecture~\ref{conj:pos} in terms of sums over $h<k/2$. By Theorem~\ref{thm:decomp},
+Conjecture~\ref{conj:asymp} is equivalent to $\cT(k)=O\bigl(k(\log k)^{1-\eta}\bigr)$ for all
+$k\ge2$, that is, to extending Fraser's estimate of $\cT$ from prime to composite moduli. On
+average over $k$ and in mean square the term $\cT(k)$ is small (Theorems~\ref{thm:meanA}
+and~\ref{thm:square}), so both conjectures hold for almost all $k$ (Corollary~\ref{cor:almost}).
+For a single composite $k$ the Kloosterman sums that arise are then sums to a composite modulus
 (\cite{BGarRings,Korolev} are the natural places to look), and the terms with $\gcd(\nu,k)>1$ have
 to be treated separately; Fraser's estimate for large divisors along arithmetic progressions is
 already stated for arbitrary moduli.
@@ -487,13 +539,14 @@ already stated for arbitrary moduli.
 $P(k)/k\ge(1+\delta)(\vtwo(k)+2)\frac12\log k$ and $S(k)>0$ if
 $P(k)/k\le(1-\delta)(\vtwo(k)+2)\frac12\log k$, for any fixed $\delta>0$. Since $P(k)\le k\tau(k)$ and
 $\tau(k)=(\log k)^{\log2+o(1)}$ for almost all $k$, it gives $S(k)\sim\frac12k\log k$ for almost all
-$k$. As $P(k)/k=\prod_{p^a\|k}(1+a(1-1/p))$, large prime powers have $S(k)>0$, but two prime factors
+$k$; Corollary~\ref{cor:almost} proves this without assuming the conjecture. As $P(k)/k=\prod_{p^a\|k}(1+a(1-1/p))$, large prime powers have $S(k)>0$, but two prime factors
 suffice for a negative value: eleven of the $k\le10^5$ with $S(k)<0$ have only two distinct prime
 factors. The first three are $3^5\cdot5^2$, $3^4\cdot5^3$ and $3^6\cdot5^2$, and three of the eleven
 are prime to $5$, namely $3^4\cdot7^3$, $3^5\cdot7^3$ and $3^6\cdot11^2$. Heuristically
 $S(k)<0$ requires about $\log\log k/\log 2$ prime factors, which suggests that the number of
 $k\le x$ with $S(k)<0$ is $x/(\log x)^{\delta_0+o(1)}$ with
-$\delta_0=1-\frac{1+\log\log2}{\log2}=0.0860\ldots$; I state this only as a heuristic.
+$\delta_0=1-\frac{1+\log\log2}{\log2}=0.0860\ldots$. This is a heuristic;
+Corollary~\ref{cor:almost}(c) proves the upper bound $O(x/(\log x)^{\delta_0})$.
 
 \paragraph{Evidence.} $A(k)$ was computed exactly for all $k\le10^5$. For $k\le20000$ the sums
 $S(k)$ and $\Sprim(k)$ were computed directly as well; for $20000<k\le10^5$ they are derived from
@@ -508,7 +561,9 @@ positivity of $A(k)$ in this range also follows from the earlier computation of~
 \item The fluctuation $F(k)=A(k)/k-\frac12\log k-c_0$ has mean $0.000$ and standard deviation $0.51$
 in every class of $k$ modulo powers of $2$ (Table~\ref{tab:classes}); for the primes in the same
 range the standard deviation is $0.62$. So the constant $c_0$ of the prime case appears to be the
-mean of $A(k)/k-\frac12\log k$ for all $k$.
+mean of $A(k)/k-\frac12\log k$ for all $k$. Corollary~\ref{cor:meanS} proves that the mean of
+$F(k)$ over $k\le x$ tends to $0$, and Section~\ref{sec:fluct} describes $F(k)$ in terms of the
+residues of $k$ modulo small odd numbers.
 \item The prediction $S(k)\approx\frac k2\log k+(c_0+1)k-P(k)/(\vtwo(k)+2)$, that is, $F=0$, has the
 sign of $S(k)$ for $99.43\%$ of all $2\le k\le10^5$. There are $2553$ negative values, $1761$ odd
 and $792$ even; even $k$ are negative less often because of the weight $1/(\vtwo(k)+2)$.
@@ -716,11 +771,898 @@ divided by the number of all reduced fractions in $[0,1)$ with denominator at mo
 $\frac1{16}\log Q+O(1)$. That is a statement on average over the modulus.
 Conjectures~\ref{conj:asymp} and~\ref{conj:pos} assert a logarithmic bias of the same kind for
 Hardy sums at every single modulus, and for prime moduli Fraser's theorem~\eqref{eq:fraser}
-establishes it. First moments of Hardy sums in one variable at a fixed modulus have been
+establishes it. On average over the modulus, Theorem~\ref{thm:meanA} proves the bias for the sums
+$A(k)$; averages of Dedekind sums over other parts of the range are treated in~\cite{MST2}. First moments of Hardy sums in one variable at a fixed modulus have been
 considered hard: Liu and Xu~\cite{LiuXu} call an asymptotic formula for $\sum_{a\le N}S(a,p)$ with
 $1<N<p$ ``very difficult'' and study sums over two variables instead.
 \end{remark}
 
+\section{The decomposition at every modulus}\label{sec:every}
+
+This section proves the reciprocity law~\eqref{eq:recip} at every modulus, by an argument that
+does not rely on~\cite{Fraser}, and extends Proposition~\ref{prop:decomp} and the
+expansion~\eqref{eq:c0} from primes to every $k\ge2$. For even moduli the kernel $I$ has to be
+replaced by
+\[
+\Ie(\lambda)=\frac1\pi\int_0^\infty\frac{\tanh(w/2)}{\sinh\lambda w}\,dw\qquad(\lambda>0).
+\]
+In both integrals the integrand is bounded near $w=0$ and decays exponentially, so $I(\lambda)$ and
+$\Ie(\lambda)$ are defined for every $\lambda>0$. We write $I_m=I$ for odd $m$ and $I_m=\Ie$ for
+even $m$, and, as in the proof of Proposition~\ref{prop:decomp},
+$C_m(\nu)=\sum_{0<a<m,\ a\text{ odd}}\cot\frac{\pi\nu a}{2m}$; thus $C_m(1)=C(m)$ in the notation of
+Lemma~\ref{lem:Tbound}.
+
+\begin{lemma}[reciprocity at every modulus]\label{lem:recip}
+Let $m\ge2$ be an integer and $\nu\ge1$ an odd integer. Then all terms of $C_m(\nu)$ and of
+$F_\nu(m)$ are finite, and
+\[
+C_m(\nu)=\frac m\nu\,F_\nu(m)+I_m\Bigl(\frac\nu m\Bigr).
+\]
+It is not assumed that $\gcd(\nu,m)=1$ or that $\nu<m$.
+\end{lemma}
+\begin{proof}
+Put $g(z)=\tan\frac{\pi z}2\,\cot\frac{\pi\nu z}{2m}$. The tangent has simple poles at the odd
+integers, with residue $-2/\pi$, and no other poles. The cotangent has simple poles at the points
+$z_j=2mj/\nu$, $j\in\Z$, with residue $2m/(\pi\nu)$, and no other poles. An odd integer $a$ is
+never one of the points $z_j$, because $\nu a$ is odd and $2mj$ is even. Hence the poles of $g$ in
+the strip $0<\operatorname{Re}z<m$ are simple: they are the odd integers $a\in(0,m)$, with residue
+$-\frac2\pi\cot\frac{\pi\nu a}{2m}$, and the points $z_j$ with $1\le j\le\frac{\nu-1}2$, with
+residue $\frac{2m}{\pi\nu}\tan\frac{\pi mj}\nu$. In particular these cotangents and tangents are
+finite.
+
+On the lines $\operatorname{Re}z=0$ and $\operatorname{Re}z=m$ the function $g$ has no poles. At
+$z=0$ the zero of the tangent cancels the pole of the cotangent. The point $z=m$ is not one of the
+$z_j$, and it is a zero of the cotangent because $\nu$ is odd; this cancels the pole of the tangent
+when $m$ is odd. For real $y\ne0$ the rules $\tan ix=i\tanh x$ and $\cot ix=-i\coth x$ give
+\[
+g(iy)=\tanh\frac{\pi y}2\,\coth\frac{\pi\nu y}{2m},\qquad
+g(m+iy)=\begin{cases}\tanh\dfrac{\pi y}2\,\tanh\dfrac{\pi\nu y}{2m},& m\text{ even},\\[8pt]
+\coth\dfrac{\pi y}2\,\tanh\dfrac{\pi\nu y}{2m},& m\text{ odd},\end{cases}
+\]
+since $\tan(x+\frac{\pi m}2)$ equals $\tan x$ for even $m$ and $-\cot x$ for odd $m$, and
+$\cot(x+\frac{\pi\nu}2)=-\tan x$ for odd $\nu$.
+
+Let $Y>0$, and integrate $g$ counterclockwise over the boundary of the rectangle with vertices
+$-iY$, $m-iY$, $m+iY$ and $iY$. As $\operatorname{Im}z\to+\infty$ we have $\tan\frac{\pi z}2\to i$
+and $\cot\frac{\pi\nu z}{2m}\to-i$, uniformly in $\operatorname{Re}z$, and as
+$\operatorname{Im}z\to-\infty$ both limits change sign. So $g\to1$ on both horizontal sides, and
+their contributions, $m+o(1)$ and $-m+o(1)$, cancel as $Y\to\infty$. The vertical sides contribute
+$i\int_{-Y}^{Y}\bigl(g(m+iy)-g(iy)\bigr)\,dy$; the integrand is even, and it decays exponentially
+because both terms tend to $1$. Letting $Y\to\infty$ in the residue theorem, we get
+\[
+2i\int_0^\infty\bigl(g(m+iy)-g(iy)\bigr)\,dy
+=2\pi i\Bigl(-\frac2\pi\,C_m(\nu)+\frac{2m}{\pi\nu}\,F_\nu(m)\Bigr),
+\]
+that is,
+\[
+C_m(\nu)=\frac m\nu\,F_\nu(m)+\frac12\int_0^\infty\bigl(g(iy)-g(m+iy)\bigr)\,dy .
+\]
+For even $m$ the identity $\coth x-\tanh x=2/\sinh2x$ gives
+$g(iy)-g(m+iy)=2\tanh\frac{\pi y}2\big/\sinh\frac{\pi\nu y}m$, and the substitution $w=\pi y$ turns
+the last term into $\Ie(\nu/m)$. For odd $m$ put $v=\pi y/2$ and $\lambda=\nu/m$. Then
+\[
+\tanh v\,\coth\lambda v-\coth v\,\tanh\lambda v
+=\frac{\sinh^2v\,\cosh^2\lambda v-\cosh^2v\,\sinh^2\lambda v}{\sinh v\,\cosh v\,\sinh\lambda v\,\cosh\lambda v}
+=\frac{2\,(\cosh2v-\cosh2\lambda v)}{\sinh2v\,\sinh2\lambda v},
+\]
+because the numerator equals
+$\sinh((1-\lambda)v)\,\sinh((1+\lambda)v)=\frac12(\cosh2v-\cosh2\lambda v)$; the substitution
+$w=2v=\pi y$ gives $I(\nu/m)$.
+\end{proof}
+
+\begin{lemma}[the two kernels]\label{lem:kernel}
+Put $c_I=\gamma+\log\frac4\pi=0.81878\ldots$, where $\gamma$ is Euler's constant, and
+$D(\lambda)=\frac1\pi\int_0^\infty\tanh\frac{\lambda w}2\,\frac{dw}{\sinh w}$ for $\lambda>0$.
+\begin{itemize}
+\item[(a)] $\Ie(\lambda)=I(\lambda)+D(\lambda)$ and $0<D(\lambda)\le\frac{\pi}8\lambda$ for every
+$\lambda>0$.
+\item[(b)] For $0<\lambda\le1$,
+\[
+\pi\,\Ie(\lambda)=\frac1\lambda\Bigl(\log\frac1\lambda+c_I\Bigr)+\rEv(\lambda),\qquad
+\pi\,I(\lambda)=\frac1\lambda\Bigl(\log\frac1\lambda+c_I\Bigr)+\rOd(\lambda),
+\]
+with $|\rEv(\lambda)|\le1.07\,\lambda$ and $|\rOd(\lambda)|\le1.87\,\lambda$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+(a) Since $\tanh\frac w2=(\cosh w-1)/\sinh w$, the integrand of $\Ie$ minus that of $I$ is
+\[
+\frac{\cosh\lambda w-1}{\sinh w\,\sinh\lambda w}=\frac{\tanh(\lambda w/2)}{\sinh w}.
+\]
+The bound follows from $0<\tanh x<x$ for $x>0$ and from $\int_0^\infty w\,dw/\sinh w=\pi^2/4$.
+
+(b) Put $q(u)=1/\sinh u-1/u$. Then $-u/6\le q(u)<0$ for $u>0$: the upper bound is $\sinh u>u$, and
+the lower bound is equivalent to $(1-u^2/6)\sinh u\le u$, which holds because all Taylor
+coefficients of the left side after the first are $\le0$. Split the integral for $\pi\,\Ie(\lambda)$
+at $w=1/\lambda$, write $1/\sinh\lambda w=1/(\lambda w)+q(\lambda w)$ on the first part, and
+substitute $u=\lambda w$ in the two terms that do not contain $1/(\lambda w)$:
+\[
+\pi\,\Ie(\lambda)=\frac1\lambda\,L\Bigl(\frac1\lambda\Bigr)
++\frac1\lambda\int_0^1\tanh\frac u{2\lambda}\,q(u)\,du
++\frac1\lambda\int_1^\infty\tanh\frac u{2\lambda}\,\frac{du}{\sinh u},\qquad
+L(X)=\int_0^X\tanh\frac w2\,\frac{dw}w .
+\]
+We use $0<1-\tanh x<2e^{-2x}$ for $x>0$. Replacing $\tanh\frac u{2\lambda}$ by $1$ decreases the
+second term by at most $\frac1\lambda\int_0^\infty2e^{-u/\lambda}\,\frac u6\,du=\frac\lambda3$, and
+it increases the third term by at most
+$\frac1\lambda\int_1^\infty2e^{-u/\lambda}\,\frac{du}{\sinh u}\le\frac2{\sinh1}\,e^{-1/\lambda}$.
+As $\log\tanh\frac u2$ is a primitive of $1/\sinh u$, we have
+$\int_0^1q(u)\,du=\log(2\tanh\frac12)$ and $\int_1^\infty du/\sinh u=-\log\tanh\frac12$, which add
+up to $\log2$.
+
+For $L$ write $L(X)=\log X+c_t+\rho(X)$ with
+\[
+c_t=\int_0^1\tanh\frac w2\,\frac{dw}w-\int_1^\infty\Bigl(1-\tanh\frac w2\Bigr)\frac{dw}w,\qquad
+\rho(X)=\int_X^\infty\Bigl(1-\tanh\frac w2\Bigr)\frac{dw}w ,
+\]
+so that $0<\rho(X)<2e^{-X}/X$. To evaluate $c_t$, let $0<s<1$. Since $1-\tanh\frac w2=2/(e^w+1)$
+and $\int_0^\infty w^{s-1}(e^w+1)^{-1}\,dw=\Gamma(s)\,\eta(s)$ with
+$\eta(s)=(1-2^{1-s})\,\zeta(s)$,
+\[
+\int_0^1w^{s-1}\tanh\frac w2\,dw-\int_1^\infty w^{s-1}\Bigl(1-\tanh\frac w2\Bigr)dw
+=\frac1s-2\,\Gamma(s)\,\eta(s).
+\]
+As $s\to0+$ the left side tends to $c_t$ by dominated convergence. The right side tends to
+$\gamma-2\eta'(0)$, because $\Gamma(s)=\frac1s-\gamma+O(s)$ and $\eta(0)=\frac12$; and
+$\eta'(0)=\frac12\log\frac\pi2$ follows from $\zeta(0)=-\frac12$ and
+$\zeta'(0)=-\frac12\log2\pi$. So $c_t=\gamma+\log\frac2\pi$ and $c_t+\log2=c_I$. Altogether
+\[
+\rEv(\lambda)=\frac1\lambda\,\rho\Bigl(\frac1\lambda\Bigr)+\theta_1\,\frac\lambda3
+-\theta_2\,\frac2{\sinh1}\,e^{-1/\lambda}\qquad\text{with }0\le\theta_1,\theta_2\le1,
+\]
+and $\frac1\lambda\rho(\frac1\lambda)<2e^{-1/\lambda}$. As $e^{-1/\lambda}\le\lambda/e$ for
+$0<\lambda\le1$, this gives $-0.63\,\lambda\le\rEv(\lambda)\le1.07\,\lambda$. Finally
+$\rOd=\rEv-\pi D$, and $0<\pi D(\lambda)\le\frac{\pi^2}8\lambda<1.24\,\lambda$ by~(a).
+\end{proof}
+
+\begin{theorem}[decomposition at every modulus]\label{thm:decomp}
+For every $k\ge2$,
+\[
+A(k)=\Psi(k)+\cT(k),\qquad
+\Psi(k)=\frac2k\sum_{\substack{0<\nu<k\\ \nu\text{ odd}}}\cot\frac{\pi\nu}{2k}\,I_k\Bigl(\frac\nu k\Bigr),\qquad
+\cT(k)=2\sum_{\substack{3\le\nu<k\\ \nu\text{ odd}}}\cot\frac{\pi\nu}{2k}\,\frac{F_\nu(k)}{\nu},
+\]
+and
+\[
+\Bigl|\,\Psi(k)-\frac k2\log k-c_0\,k\,\Bigr|\le\frac32
+\]
+with the constant $c_0$ of~\eqref{eq:c0}.
+\end{theorem}
+\begin{proof}
+The substitution $h=k-a$ in the proof of Proposition~\ref{prop:decomp} does not use that $k$ is
+odd: for every $k\ge2$, Lemma~\ref{lem:cottan} gives
+$A(k)=\frac2k\sum_\nu\cot\frac{\pi\nu}{2k}\,C_k(\nu)$, where $\nu$ runs over the odd numbers below
+$k$. The decomposition follows from Lemma~\ref{lem:recip} with $m=k$, since $F_1=0$.
+
+For the size of $\Psi(k)$, let $\nu<k$ be odd and $x=\pi\nu/2k\in(0,\frac\pi2)$. The function
+$1/x-\cot x$ has a power series with positive coefficients, so $(1/x-\cot x)/x$ increases on
+$(0,\frac\pi2]$, from $\frac13$ to $\frac4{\pi^2}$. Hence
+$\cot\frac{\pi\nu}{2k}=\frac{2k}{\pi\nu}-\epsilon_\nu$ with $0<\epsilon_\nu\le\frac{2\nu}{\pi k}$.
+By Lemma~\ref{lem:kernel}(b),
+$I_k(\frac\nu k)=\frac k{\pi\nu}\bigl(\log\frac k\nu+c_I\bigr)+\frac{r_\nu}\pi$ with
+$|r_\nu|\le1.87\,\nu/k$. Therefore
+\[
+\cot\frac{\pi\nu}{2k}\,I_k\Bigl(\frac\nu k\Bigr)
+=\frac{2k^2}{\pi^2\nu^2}\Bigl(\log\frac k\nu+c_I\Bigr)+R_\nu,\qquad
+|R_\nu|\le\frac2{\pi^2}\Bigl(1.87+\log\frac k\nu+c_I+1.87\,\frac{\nu^2}{k^2}\Bigr).
+\]
+There are at most $k/2$ odd numbers $\nu<k$; the sum of their squares is at most $k^3/6$, and
+$\sum_\nu\log\frac k\nu\le\log k+\frac12\int_1^k\log\frac kt\,dt=\frac12(k-1+\log k)\le0.57\,k$.
+So $\frac2k\sum_\nu|R_\nu|\le\frac4{\pi^2}\bigl(\frac{1.87}2+0.57+\frac{c_I}2+\frac{1.87}6\bigr)<0.91$.
+
+The main terms add up to
+\[
+\frac{4k}{\pi^2}\sum_{\substack{0<\nu<k\\ \nu\text{ odd}}}\frac{\log k+c_I-\log\nu}{\nu^2}
+=\frac k2\log k+\Bigl(\frac{c_I}2-\frac{4\Lambda}{\pi^2}\Bigr)k
+-\frac{4k}{\pi^2}\sum_{\substack{\nu\ge k\\ \nu\text{ odd}}}\frac{c_I-\log(\nu/k)}{\nu^2},
+\]
+where we used $\sum_{\nu\text{ odd}}\nu^{-2}=\frac{\pi^2}8$ and put
+$\Lambda=\sum_{\nu\text{ odd}}\nu^{-2}\log\nu=-\frac34\zeta'(2)-\frac{\pi^2}{24}\log2$; thus
+$\frac{c_I}2-\frac{4\Lambda}{\pi^2}=c_0$. In the last sum the terms $c_I/\nu^2$ and
+$\nu^{-2}\log(\nu/k)$ are non-negative, and comparison with integrals gives
+$\sum_{\nu\ge k,\ \nu\text{ odd}}\nu^{-2}\le\frac1{k^2}+\frac1{2k}$ and
+$\sum_{\nu\ge k,\ \nu\text{ odd}}\nu^{-2}\log\frac\nu k\le\frac1{2k}+\frac1{ek^2}$. So the last
+term is at most $\frac4{\pi^2}\max\bigl(c_I(\frac12+\frac1k),\ \frac12+\frac1{ek}\bigr)<0.34$ in
+absolute value, and $|\Psi(k)-\frac k2\log k-c_0k|<0.91+0.34$.
+\end{proof}
+
+\begin{remark}[what is new in this section, and two consequences]\label{rem:every}
+For coprime odd $m$ and $\nu$, Lemma~\ref{lem:recip} is \cite[Lemma~3.1]{Fraser}, and for primes
+Theorem~\ref{thm:decomp} is \cite[Theorem~4.1(i)]{Fraser} together with~\eqref{eq:c0}. Contour
+integration over a rectangle is the classical route to reciprocity laws for finite trigonometric
+sums; see for example~\cite{BY}. What the argument above adds is that it needs neither coprimality
+nor an odd modulus. The price for even $m$ is the second kernel $\Ie$, which exceeds $I$ by
+$D(\lambda)\approx\frac\pi8\lambda$. The two smallest cases of the lemma are
+$\Ie(\frac12)=C_2(1)=1$ and $I(\frac13)=C_3(1)=\sqrt3$.
+
+Proposition~\ref{prop:decomp} therefore holds without its hypothesis, and
+Conjecture~\ref{conj:asymp} is equivalent to $\cT(k)=O(k(\log k)^{1-\eta})$. Numerically,
+$\Psi(k)-\frac k2\log k-c_0k$ lies between $-0.408$ and $-0.173$ for $2\le k\le300$; it tends to
+$-0.4076$ along odd $k$ and to $-0.2440$ along even $k$ (Section~\ref{sec:comp}).
+
+With $\nu=1$ the lemma reads $C(m)=I_m(1/m)$, so Lemma~\ref{lem:kernel}(b) gives
+\[
+C(m)=\frac m\pi\bigl(\log m+c_I\bigr)+\frac{\vartheta_m}m,\qquad|\vartheta_m|\le0.6,
+\]
+for every $m\ge2$. This sharpens Lemma~\ref{lem:Tbound}, and with it Theorem~\ref{thm:bound}:
+$|A(k)|\le\frac2k\,C(k)^2\le\frac2{\pi^2}\,k\,(\log k+c_I)^2+1$ for every $k\ge2$.
+\end{remark}
+
+\section{The mean values of \texorpdfstring{$A(k)$}{A(k)} and \texorpdfstring{$S(k)$}{S(k)}}\label{sec:mean}
+
+By Theorem~\ref{thm:decomp}, the average of $A(k)$ over $k\le x$ is governed by the average of
+$\cT(k)$. For a fixed odd $\nu$ the function $k\mapsto F_\nu(k)$ has period $\nu$ and is odd, so
+its mean value is $0$; what is needed is a bound for its sums over intervals. Such sums are
+controlled by the finite Fourier coefficients of $F_\nu$, and these turn out to be weighted sums of
+Kloosterman sums. Write $e(x)=e^{2\pi ix}$, and for integers $q\ge1$, $u$ and $v$ let
+\[
+K(u,v;q)=\sum_{\substack{x\bmod q\\ \gcd(x,q)=1}}e\Bigl(\frac{ux+v\bar x}q\Bigr),\qquad
+x\bar x\equiv1\pmod q,
+\]
+so that $K(u,v;1)=1$. We use the bound of Weil~\cite{Weil} and Estermann~\cite{Est} in the form
+of~\cite[Corollary~11.12]{IK}:
+\begin{equation}\label{eq:weil}
+|K(u,v;q)|\le\tau(q)\,\gcd(u,v,q)^{1/2}\,q^{1/2}.
+\end{equation}
+In this section only odd $q$ occur; Section~\ref{sec:square} uses the bound at even moduli as
+well.
+
+\begin{lemma}[$F_\nu$ as a sine transform]\label{lem:sine}
+Let $\nu\ge3$ be odd and $M=\frac{\nu-1}2$. For $b\in\Z$ let $N(b)$ be the number of pairs
+$(t,y)\in\{1,\dots,M\}^2$ with $2ty\equiv b\pmod\nu$, and put $\Delta(b)=N(b)-N(-b)$. Then for every
+integer $n$
+\begin{equation}\label{eq:sine}
+F_\nu(n)=-\sum_{b\bmod\nu}\Delta(b)\,\sin\frac{2\pi nb}\nu ,
+\end{equation}
+and for every $b$
+\[
+|\Delta(b)|\le2\,\tau(\nu)^3\,(1+\log\nu)^2\,\nu^{1/2}.
+\]
+\end{lemma}
+\begin{proof}
+\emph{The identity.} Let $a$ be an integer and $\phi=2\pi a/\nu$. If $\nu\nmid a$, then
+$\sin\phi\ne0$, and summing the geometric series gives
+$\sum_{y=1}^M\sin2y\phi=(\cos\phi-\cos\nu\phi)/(2\sin\phi)=-\frac12\tan\frac\phi2$, because
+$\cos\nu\phi=1$. So $\tan\frac{\pi a}\nu=-2\sum_{y=1}^M\sin\frac{4\pi ay}\nu$, which also holds if
+$\nu\mid a$. Take $a=nt$ and sum over $1\le t\le M$:
+\[
+F_\nu(n)=-2\sum_{t=1}^M\sum_{y=1}^M\sin\frac{4\pi nty}\nu=-2\sum_{b\bmod\nu}N(b)\,\sin\frac{2\pi nb}\nu ,
+\]
+and~\eqref{eq:sine} follows because the sine is odd.
+
+\emph{$\Delta$ as a correlation.} Let $\sigma$ be the function on $\Z/\nu\Z$ with $\sigma(t)=1$ for
+$t\equiv1,\dots,M$, $\sigma(t)=-1$ for $t\equiv-1,\dots,-M$, and $\sigma(0)=0$. Then
+\[
+\Delta(b)=\frac12\sum_{\substack{t,y\bmod\nu\\ 2ty\equiv b}}\sigma(t)\,\sigma(y).
+\]
+Indeed, the pairs with $\sigma(t)=\sigma(y)=1$ are counted by $N(b)$, and so are the pairs with
+$\sigma(t)=\sigma(y)=-1$, through the map $(t,y)\mapsto(-t,-y)$; in the same way the pairs with
+$\sigma(t)\sigma(y)=-1$ are counted twice by $N(-b)$.
+
+\emph{Fourier expansion.} Put
+$\hat\sigma(m)=\sum_{t\bmod\nu}\sigma(t)\,e(mt/\nu)=2i\sum_{t=1}^M\sin\frac{2\pi mt}\nu$. Then
+$\hat\sigma(0)=0$ and
+\[
+|\hat\sigma(m)|\le\frac2{|\sin(\pi m/\nu)|}\le\frac\nu{|m|}\qquad(1\le|m|\le M).
+\]
+Since $\sigma(t)=\frac1\nu\sum_{m\bmod\nu}\hat\sigma(m)\,e(-mt/\nu)$,
+\[
+\Delta(b)=\frac1{2\nu^2}\sum_{m,n\bmod\nu}\hat\sigma(m)\,\hat\sigma(n)\,W(-m,-n;b),\qquad
+W(m,n;b)=\sum_{\substack{t,y\bmod\nu\\ 2ty\equiv b}}e\Bigl(\frac{mt+ny}\nu\Bigr).
+\]
+
+\emph{The sums $W$.} Fix $t$, let $d=\gcd(t,\nu)$ and $t=dt'$. The congruence
+$2ty\equiv b\pmod\nu$ has a solution only if $d\mid b$, and then its solutions are the $d$ residues
+$y$ modulo $\nu$ with $y\equiv y_0\pmod{\nu/d}$, where
+$y_0\equiv\overline{2t'}\,(b/d)\pmod{\nu/d}$. The sum of $e(ny/\nu)$ over these $y$ is
+$d\,e(ny_0/\nu)$ if $d\mid n$, and $0$ otherwise. As $t'$ runs over the reduced residues modulo
+$\nu/d$, this gives
+\[
+W(m,n;b)=\sum_{d\mid\gcd(\nu,b,n)}d\;K\Bigl(m,\ \bar2\,\frac nd\,\frac bd\,;\ \frac\nu d\Bigr),
+\]
+with $\bar2$ the inverse of $2$ modulo $\nu/d$. By~\eqref{eq:weil},
+\[
+|W(m,n;b)|\le\tau(\nu)\,\nu^{1/2}\sum_{d\mid\gcd(\nu,b,n)}d^{1/2}\,\gcd\Bigl(m,\frac\nu d\Bigr)^{1/2}.
+\]
+
+\emph{Summation.} Represent the residues $m,n\not\equiv0$ by integers with $1\le|m|,|n|\le M$. For
+every divisor $d$ of $\nu$,
+\begin{gather*}
+\sum_{\substack{1\le|n|\le M\\ d\mid n}}|\hat\sigma(n)|\le\frac{2\nu}d\,(1+\log\nu),\\
+\sum_{1\le|m|\le M}|\hat\sigma(m)|\,\gcd\Bigl(m,\frac\nu d\Bigr)^{1/2}
+\le2\nu\sum_{c\mid\nu}c^{1/2}\sum_{\substack{1\le m\le M\\ c\mid m}}\frac1m
+\le2\nu\,\tau(\nu)\,(1+\log\nu);
+\end{gather*}
+in the second line we used $\gcd(m,\frac\nu d)^{1/2}\le\sum_{c\mid\nu,\ c\mid m}c^{1/2}$. Hence
+\[
+|\Delta(b)|\le\frac{\tau(\nu)\,\nu^{1/2}}{2\nu^2}\sum_{d\mid\nu}d^{1/2}\cdot\frac{2\nu}d\,(1+\log\nu)\cdot2\nu\,\tau(\nu)\,(1+\log\nu)
+\le2\,\tau(\nu)^3\,(1+\log\nu)^2\,\nu^{1/2},
+\]
+because $\sum_{d\mid\nu}d^{-1/2}\le\tau(\nu)$.
+\end{proof}
+
+\begin{lemma}[sums of $F_\nu$ over intervals]\label{lem:partial}
+For odd $\nu\ge3$ and all integers $K<K'$,
+\[
+\Bigl|\sum_{K<n\le K'}F_\nu(n)\Bigr|\le2\,\tau(\nu)^3\,(1+\log\nu)^3\,\nu^{3/2}.
+\]
+\end{lemma}
+\begin{proof}
+In~\eqref{eq:sine} we have $\Delta(0)=0$, and for $1\le|b|\le M$ the sum of
+$\sin\frac{2\pi nb}\nu$ over $K<n\le K'$ is at most
+$1/|\sin\frac{\pi b}\nu|\le\frac\nu{2|b|}$ in absolute value. So the left side is at most
+$\max_b|\Delta(b)|\cdot\nu\sum_{b=1}^M\frac1b$, and Lemma~\ref{lem:sine} applies.
+\end{proof}
+
+\begin{theorem}[mean value of $A$]\label{thm:meanA}
+For every $x\ge2$,
+\begin{equation}\label{eq:meanT}
+\Bigl|\sum_{2\le k\le x}\cT(k)\Bigr|\le\frac{16\,x}\pi\sum_{\substack{3\le\nu<x\\ \nu\text{ odd}}}\frac{\tau(\nu)^3\,(1+\log\nu)^3}{\nu^{1/2}} ,
+\end{equation}
+and consequently, for every $\varepsilon>0$,
+\begin{equation}\label{eq:meanA}
+\sum_{2\le k\le x}A(k)=\frac{x^2}4\log x+\Bigl(\frac{c_0}2-\frac18\Bigr)x^2+O_\varepsilon\bigl(x^{3/2+\varepsilon}\bigr).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Interchanging the summations,
+\[
+\sum_{2\le k\le x}\cT(k)=2\sum_{\substack{3\le\nu<x\\ \nu\text{ odd}}}\frac1\nu\sum_{\nu<k\le x}\cot\frac{\pi\nu}{2k}\,F_\nu(k).
+\]
+For fixed $\nu$ the weight $\cot\frac{\pi\nu}{2k}$ is positive, increases with $k>\nu$, and is at
+most $\frac{2x}{\pi\nu}$ for $k\le x$. By partial summation the inner sum is in absolute value at
+most $2\cdot\frac{2x}{\pi\nu}$ times the largest of the sums $|\sum_{\nu<k\le K'}F_\nu(k)|$ with
+$K'\le x$, and Lemma~\ref{lem:partial} gives~\eqref{eq:meanT}. Since
+$\tau(\nu)\ll_\varepsilon\nu^{\varepsilon}$, the right side of~\eqref{eq:meanT} is
+$O_\varepsilon(x^{3/2+\varepsilon})$. By Theorem~\ref{thm:decomp},
+\[
+\sum_{2\le k\le x}A(k)=\sum_{2\le k\le x}\Bigl(\frac k2\log k+c_0k\Bigr)+O(x)+\sum_{2\le k\le x}\cT(k),
+\]
+and $\sum_{k\le x}k\log k=\frac{x^2}2\log x-\frac{x^2}4+O(x\log x)$.
+\end{proof}
+
+The standard estimate $\sum_{n\le x}\tau(n)^3\ll x(\log x)^7$ improves the error term
+in~\eqref{eq:meanA} to $O\bigl(x^{3/2}(\log x)^{10}\bigr)$.
+
+\begin{lemma}[mean value of the gcd-sum term]\label{lem:meanP}
+For $x\ge2$,
+\[
+\sum_{k\le x}\frac{P(k)}{\vtwo(k)+2}=\frac{x^2}{\pi^2}\bigl(\log x+c_Q\bigr)+O\bigl(x^{3/2}\bigr),\qquad
+c_Q=2\gamma-\frac12+\frac23\log2-\frac{\zeta'(2)}{\zeta(2)}=1.6864\ldots .
+\]
+\end{lemma}
+\begin{proof}
+\emph{Odd numbers.} The number of pairs $(a,b)$ of odd positive integers with $ab\le z$ is, by the
+hyperbola method and $\sum_{a\le u,\ a\text{ odd}}\frac1a=\frac12\log u+\frac{\gamma+\log2}2+O(\frac1u)$,
+\[
+\sum_{\substack{n\le z\\ n\text{ odd}}}\tau(n)=\frac z4\bigl(\log z+2\gamma+2\log2-1\bigr)+O\bigl(z^{1/2}\bigr),
+\]
+and partial summation gives
+$\sum_{n\le z,\ n\text{ odd}}n\,\tau(n)=\frac{z^2}8\bigl(\log z+2\gamma+2\log2-\frac12\bigr)+O(z^{3/2})$.
+Since $P=\mathrm{id}*\varphi$ and $\varphi=\mu*\mathrm{id}$, we have
+$P(m)=\sum_{c\mid m}\mu(c)\,\frac mc\,\tau\bigl(\frac mc\bigr)$. Sum this over the odd $m\le y$, and
+use $\sum_{c\text{ odd}}\mu(c)\,c^{-s}=\bigl((1-2^{-s})\,\zeta(s)\bigr)^{-1}$ and its derivative at
+$s=2$, that is,
+$\sum_{c\text{ odd}}\mu(c)\,c^{-2}=\frac8{\pi^2}$ and
+$\sum_{c\text{ odd}}\mu(c)\,c^{-2}\log c=\frac8{\pi^2}\bigl(\frac{\zeta'(2)}{\zeta(2)}+\frac{\log2}3\bigr)$.
+This gives
+\begin{equation}\label{eq:oddP}
+\sum_{\substack{m\le y\\ m\text{ odd}}}P(m)=\frac{y^2}{\pi^2}\bigl(\log y+c_P\bigr)+O\bigl(y^{3/2}\bigr),\qquad
+c_P=2\gamma-\frac12+\frac53\log2-\frac{\zeta'(2)}{\zeta(2)}=2.3796\ldots .
+\end{equation}
+
+\emph{All numbers.} For $k=2^am$ with $m$ odd, $P(k)/(a+2)=2^{a-1}P(m)$. Hence the sum in question
+is $\sum_{a\ge0}2^{a-1}\sum_{m\le x/2^a,\ m\text{ odd}}P(m)$, and~\eqref{eq:oddP} together with
+$\sum_{a\ge0}2^{-a}=\sum_{a\ge0}a\,2^{-a}=2$ gives the claim with $c_Q=c_P-\log2$; the terms with
+$2^a>x$, which do not occur, would contribute $O(x\log x)$ to the main term.
+\end{proof}
+
+Formula~\eqref{eq:oddP} is Theorem~5.1 of~\cite{BBMXZ}, where it is proved with Perron's formula
+and the error term $O_\varepsilon(x^{3/2+\varepsilon}\log^2x)$.\footnote{In the statement of
+that theorem in the arXiv version of~\cite{BBMXZ}, the term with $\zeta'(2)$ is printed as
+$-36\zeta'(2)$ inside a bracket that is divided by $6\pi^2$. The residue computed in the proof,
+formula~(5.8) there, has $-36\zeta'(2)/\pi^2$ in that place; this is the value that agrees
+with $c_P$ and with the computation of Section~\ref{sec:comp}. I read both formulas through an
+automatic rendering of the arXiv files and did not compare the journal version.} For the sum over
+all $n$ without the weight, $\sum_{n\le x}P(n)=\frac{3x^2}{\pi^2}\bigl(\log x+2\gamma-\frac12-\frac{\zeta'(2)}{\zeta(2)}\bigr)+O(x^{1+\theta+\varepsilon})$
+is classical, with $\theta$ the exponent in the divisor problem (\cite{CS}, as quoted
+in~\cite{HT}); with it the error term of Lemma~\ref{lem:meanP} could be improved, which is not
+needed here.
+
+\begin{corollary}[mean value of $S$]\label{cor:meanS}
+For every $\varepsilon>0$ and $x\ge2$,
+\begin{equation}\label{eq:meanS}
+\sum_{2\le k\le x}S(k)=\Bigl(\frac14-\frac1{\pi^2}\Bigr)x^2\log x+c_1x^2+O_\varepsilon\bigl(x^{3/2+\varepsilon}\bigr),\qquad
+c_1=\frac{c_0}2+\frac38-\frac{c_Q}{\pi^2}=0.3240\ldots,
+\end{equation}
+and the fluctuation $F(k)=A(k)/k-\frac12\log k-c_0$ of Section~\ref{sec:conj} satisfies
+$\sum_{2\le k\le x}F(k)=O_\varepsilon\bigl(x^{1/2+\varepsilon}\bigr)$.
+\end{corollary}
+\begin{proof}
+By Theorem~\ref{thm:split}, $S(k)=A(k)+k-1+\frac12[k\text{ odd}]-P(k)/(\vtwo(k)+2)$. Sum over
+$k\le x$ and use~\eqref{eq:meanA} and Lemma~\ref{lem:meanP}. For the second statement, the proof of
+Theorem~\ref{thm:meanA} shows that $G(x)=\sum_{2\le k\le x}k\,F(k)$ is
+$O_\varepsilon(x^{3/2+\varepsilon})$, and
+$\sum_{2\le k\le x}F(k)=G(x)/x+\int_2^xG(t)\,t^{-2}\,dt$.
+\end{proof}
+
+So $S(k)$ is positive on average: its mean over $k\le x$ is
+$\bigl(\frac14-\frac1{\pi^2}+o(1)\bigr)\,x\log x$, although $S(k)<0$ for infinitely many $k$ and
+$S(k)/k$ is unbounded below (Corollary~\ref{cor:neg}). In the split of Theorem~\ref{thm:split} the
+sums $A(k)$ contribute $\frac14x^2\log x$ and the gcd-sum term $-\frac1{\pi^2}x^2\log x$; on average
+the negative term cancels the share $4/\pi^2=40.5\%$ of $A(k)$. For $2\le k\le10^5$ the negative
+values of $S(k)$, which occur at $2553$ moduli, add up to $-1.1\%$ of the sum of all values. The
+companion sum $T(k)$ of~\cite{BBMXZ} behaves differently: it has no term like $A(k)$, and its mean
+over odd $k$ is negative (Section~\ref{sec:intro}).
+
+\begin{remark}[numerical check, and what is missing for almost all $k$]\label{rem:mean}
+Table~\ref{tab:mean} compares both sides of~\eqref{eq:meanA} and~\eqref{eq:meanS} for
+$x\le10^5$. The differences are much smaller than $x^{3/2}$: for all $200\le x\le10^5$ they lie
+between $-0.005\,x^{3/2}$ and $0.16\,x^{3/2}$ for $A$, and between $-0.12\,x^{3/2}$ and
+$0.14\,x^{3/2}$ for $S$. For $A$ the difference is about $0.2\,x\log x$ at the values of $x$ in the
+table, and $\frac14x\log x$ of it comes from $\sum_{k\le x}\frac k2\log k$ alone. So I expect
+that the error term in~\eqref{eq:meanA} is in truth $O(x^{1+\varepsilon})$. The bound~\eqref{eq:meanT}
+cannot show this, because it estimates every sum of $F_\nu$ over an interval by its largest
+possible size, and sums of size $\nu^{3/2}$ do occur (Section~\ref{sec:comp}).
+
+Theorem~\ref{thm:meanA} is Conjecture~\ref{conj:asymp} on average over $k$. By itself it does not
+give Conjecture~\ref{conj:asymp} for almost all $k$. For that one needs the mean square: if
+$\sum_{k\le x}\cT(k)^2=O(x^3)$, then $A(k)=\frac k2\log k+O(k\,\psi(k))$ for almost all $k$, for
+every function $\psi$ that tends to infinity. Section~\ref{sec:square} proves this bound
+(Theorem~\ref{thm:square}). The data suggest that the mean square is close to
+$0.26\cdot\frac{x^3}3$, the standard deviation of $F$ being $0.51$ throughout
+(Table~\ref{tab:classes}). Cauchy's inequality applied to the definition of
+$\cT(k)$, even with a bound $\sum_{n\bmod\nu}F_\nu(n)^2\ll\nu^3$, loses a factor $\log^2x$, so the
+proof has to use the correlations between different $\nu$; Section~\ref{sec:fluct} describes them
+numerically.
+\end{remark}
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$x$ & $\sum_{k\le x}A(k)$ & main terms & diff.$/x^{3/2}$ & $\sum_{k\le x}S(k)$ & main terms & diff.$/x^{3/2}$\\
+\midrule
+$10^2$ & $11547$ & $11462.6$ & $+0.084$ & $10048$ & $10087.8$ & $-0.040$\\
+$10^3$ & $1723072$ & $1721905.9$ & $+0.037$ & $1351652$ & $1351126.7$ & $+0.017$\\
+$10^4$ & $229779134$ & $229755214.5$ & $+0.024$ & $169364764$ & $169347234.9$ & $+0.018$\\
+$3\cdot10^4$ & $2315056898$ & $2314984695.3$ & $+0.014$ & $1671138392$ & $1671131451.0$ & $+0.001$\\
+$10^5$ & $28732234944$ & $28731984180.6$ & $+0.008$ & $20358389136$ & $20358179748.5$ & $+0.007$\\
+\bottomrule
+\end{tabular}
+\caption{The mean values of Theorem~\ref{thm:meanA} and Corollary~\ref{cor:meanS}. ``Main terms''
+are $\frac{x^2}4\log x+(\frac{c_0}2-\frac18)x^2$ and $(\frac14-\frac1{\pi^2})x^2\log x+c_1x^2$; the
+sums are exact and start at $k=2$.}\label{tab:mean}
+\end{table}
+
+\FloatBarrier
+\section{The fluctuation term}\label{sec:fluct}
+
+By Theorem~\ref{thm:decomp}, the fluctuation $F(k)=A(k)/k-\frac12\log k-c_0$ of
+Section~\ref{sec:conj} equals $\cT(k)/k+O(1/k)$. This section writes $\cT(k)/k$ as a superposition
+of periodic functions of $k$ and compares the result with exact values. Apart from
+Proposition~\ref{prop:periodic}, its content is numerical.
+
+For odd $q\ge3$ and $n\in\Z$ put
+\[
+\Fst_q(n)=\sum_{\substack{0<t<q/2\\ \gcd(t,q)=1}}\tan\frac{\pi nt}q .
+\]
+The function $\Fst_q$ is odd and has period $q$.
+
+\begin{proposition}\label{prop:periodic}
+For every odd $\nu\ge3$ we have $F_\nu=\sum_{q\mid\nu,\ q>1}\Fst_q$. Consequently, for every
+$k\ge2$,
+\[
+\frac{\cT(k)}k=\sum_{\substack{3\le q<k\\ q\text{ odd}}}w_q(k)\,\Fst_q(k),\qquad
+w_q(k)=\frac2k\sum_{\substack{j\text{ odd}\\ jq<k}}\frac1{jq}\cot\frac{\pi jq}{2k},
+\qquad 0\le\frac\pi{2q^2}-w_q(k)\le\frac4{qk}.
+\]
+\end{proposition}
+\begin{proof}
+Sort the numbers $t$ in the definition of $F_\nu$ by $d=\gcd(t,\nu)$: with $q=\nu/d>1$ and
+$t=dt'$ we have $0<t'<q/2$, $\gcd(t',q)=1$ and $\tan\frac{\pi nt}\nu=\tan\frac{\pi nt'}q$. Insert
+this in the definition of $\cT(k)$ and write $\nu=jq$ with $j$ odd. For the weights use
+$\frac1x-\frac4{\pi^2}x\le\cot x\le\frac1x$ on $(0,\frac\pi2)$, $\sum_{j\text{ odd}}j^{-2}=\frac{\pi^2}8$,
+and $\sum_{j\ge J,\ j\text{ odd}}j^{-2}\le J^{-2}+\frac1{2J}$ with $J=k/q$.
+\end{proof}
+
+\paragraph{A periodic model.} Replacing $w_q(k)$ by its limit and keeping the terms with $q\le Q$
+gives
+\begin{equation}\label{eq:model}
+M_Q(k)=\frac\pi2\sum_{\substack{3\le q\le Q\\ q\text{ odd}}}\frac{\Fst_q(k)}{q^2},
+\end{equation}
+which depends only on the residues of $k$ modulo the odd numbers up to $Q$.
+Table~\ref{tab:model} and Figure~\ref{fig:model} compare $M_Q(k)$ with the exact fluctuation $F(k)$
+for the $97500$ moduli $2500<k\le10^5$. The residues of $k$ modulo $3$ and $5$ alone give a
+correlation of $0.74$ with $F(k)$, the seven odd numbers up to $15$ give $0.90$, and for $Q=1001$
+the difference $F-M_Q$ has standard deviation $0.025$, against $0.51$ for $F$ itself. With
+$Q=1001$ the model has the sign of $S(k)$ for all but $32$ of these moduli; the prediction $F=0$
+of Section~\ref{sec:conj} fails for $565$ of them. Here $S(k)<0$ for $2538$ moduli.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{rrrr}
+\toprule
+$Q$ & number of $q$ & correlation of $F$ and $M_Q$ & st.\ dev.\ of $F-M_Q$\\
+\midrule
+5 & 2 & 0.7409 & 0.3532\\
+15 & 7 & 0.8991 & 0.2288\\
+51 & 25 & 0.9696 & 0.1281\\
+101 & 50 & 0.9848 & 0.0904\\
+201 & 100 & 0.9927 & 0.0627\\
+501 & 250 & 0.9974 & 0.0375\\
+1001 & 500 & 0.9988 & 0.0248\\
+\bottomrule
+\end{tabular}
+\caption{The periodic model~\eqref{eq:model} against the exact fluctuation $F(k)$ for
+$2500<k\le10^5$. The standard deviation of $F$ in this range is $0.5135$.}\label{tab:model}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fluctuation_model_vs_exact.png}
+\caption{The exact fluctuation $F(k)$ against the periodic model $M_Q(k)$ of~\eqref{eq:model} for
+$Q=5$, $15$ and $1001$. Grey: $6000$ moduli drawn at random from $2500<k\le10^5$; $r$ is the
+correlation over all $97500$ moduli of that range. Blue, in panel~c: the fourteen moduli of
+Table~\ref{tab:large}, with the prediction of that table.}\label{fig:model}
+\end{figure}
+
+\paragraph{Extreme values and large moduli.} The model shows where $F(k)$ is extreme. If
+$k\equiv1\pmod q$, every term of $\Fst_q(k)=\Fst_q(1)$ is positive. This is the largest value that
+$\Fst_q$ takes at residues prime to $q$, because at such a residue the terms are those of
+$\Fst_q(1)$ up to order and sign; for $q\le1001$ it is the largest value at all residues
+(Section~\ref{sec:comp}). For $k\equiv-1\pmod q$ one gets the smallest value, $-\Fst_q(1)$. For prime $q$,
+$\Fst_q(1)=F_q(1)=C(q)=\frac q\pi(\log q+c_I)+O(\frac1q)$ by Remark~\ref{rem:every}, so the term of
+$q$ in~\eqref{eq:model} is then $\pm\frac{\log q+c_I}{2q}$. Hence $F(k)$ should be most positive
+when $k\equiv1$, and most negative when $k\equiv-1$, modulo many small odd numbers. The table of
+$A(k)$ agrees with this: the largest and the smallest value of $F(k)$ for $k\le10^5$ are
+$F(96391)=2.044$, where $96391-1=2\cdot3^4\cdot5\cdot7\cdot17$, and $F(68723)=-1.959$, where
+$68723+1=2^2\cdot3^2\cdot23\cdot83$; the model $M_{1001}$ gives $2.000$ and $-1.920$ for them.
+
+To test this beyond the table, let $L_{23}=334639305$ and $L_{25}=1673196525$ be the least common
+multiples of the odd numbers up to $23$ and up to $25$. The six moduli $L_{23}-1$, $2L_{23}\pm1$,
+$L_{25}-1$ and $2L_{25}\pm1$ are congruent to $+1$ or to $-1$ modulo every odd number up to $23$,
+respectively $25$. For each of them $F(k)$ was first predicted from the terms $\nu\le30001$ of
+$\cT(k)/k$, and then $A(k)$ was computed exactly (Section~\ref{sec:comp}). Table~\ref{tab:large}
+gives the result, together with the eight large moduli of Table~\ref{tab:examples}. The six
+predictions are correct within $0.022$, and the other eight within $0.010$. The values of $F$ at
+the six moduli lie between $-2.73$ and $+2.93$, outside the range $[-1.96,2.04]$ seen for
+$k\le10^5$, and in all six cases $A(k)>7.4\,k$.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{rlrrrr}
+\toprule
+$k$ & form & $A(k)$ & $A(k)/k$ & $F(k)$ & predicted\\
+\midrule
+255255 & $3\cdot5\cdots17$ & 1696626 & 6.6468 & $+0.1818$ & $+0.1808$\\
+4849845 & $3\cdot5\cdots19$ & 38821040 & 8.0046 & $+0.0674$ & $+0.0666$\\
+111546435 & $3\cdot5\cdots23$ & 1071373014 & 9.6047 & $+0.0998$ & $+0.1007$\\
+223092870 & $2\cdot3\cdot5\cdots23$ & 2183920103 & 9.7893 & $-0.0622$ & $-0.0652$\\
+3234846615 & $3\cdot5\cdots29$ & 35561998438 & 10.9934 & $-0.1951$ & $-0.1952$\\
+4782969 & $3^{14}$ & 37018326 & 7.7396 & $-0.1906$ & $-0.1925$\\
+2097152 & $2^{21}$ & 13920528 & 6.6378 & $-0.8802$ & $-0.8702$\\
+3992003 & $1997\cdot1999$ & 29880046 & 7.4850 & $-0.3549$ & $-0.3502$\\
+\midrule
+334639304 & $L_{23}-1=2^3\cdot41829913$ & 2498007288 & 7.4648 & $-2.5894$ & $-2.5725$\\
+669278609 & $2L_{23}-1$, prime & 5273986384 & 7.8801 & $-2.5207$ & $-2.5188$\\
+669278611 & $2L_{23}+1=67\cdot9989233$ & 8526653218 & 12.7401 & $+2.3393$ & $+2.3270$\\
+1673196524 & $L_{25}-1=2^2\cdot347\cdot1205473$ & 13606850196 & 8.1322 & $-2.7267$ & $-2.7115$\\
+3346393049 & $2L_{25}-1=52627\cdot63587$ & 28580992356 & 8.5408 & $-2.6647$ & $-2.6609$\\
+3346393051 & $2L_{25}+1=353\cdot1637\cdot5791$ & 47302414182 & 14.1353 & $+2.9298$ & $+2.9083$\\
+\bottomrule
+\end{tabular}
+\caption{Exact values of $A(k)$ at large moduli, the fluctuation
+$F(k)=A(k)/k-\frac12\log k-c_0$, and its prediction $\frac2k\sum_{3\le\nu\le30001,\ \nu\text{ odd}}\cot\frac{\pi\nu}{2k}\,F_\nu(k)/\nu$,
+the tangent-sum term of Theorem~\ref{thm:decomp} cut off at $\nu=30001$. In the upper part $A(k)$
+follows from the values $S(k)$ of Table~\ref{tab:examples} and Theorem~\ref{thm:split}; the six
+values in the lower part are new. For the six moduli, $\frac12\log k+c_0$ lies between $10.05$ and
+$11.21$.}\label{tab:large}
+\end{table}
+
+\begin{remark}[a question]\label{rem:question}
+How large can $|F(k)|$ be? If $k\equiv1$ modulo every odd $q\le Q$, then $\log k$ is at least of
+the order of $Q$. M\"obius inversion in Proposition~\ref{prop:periodic}, together with the formula
+for $C(m)$ in Remark~\ref{rem:every}, gives
+$\Fst_q(1)=\frac{\varphi(q)}\pi\bigl(\log q+O(\log\log3q)\bigr)$, so that for such $k$
+\[
+M_Q(k)=\sum_{\substack{3\le q\le Q\\ q\text{ odd}}}\frac{\varphi(q)}{2q^2}\bigl(\log q+O(\log\log3q)\bigr)
+=\Bigl(\frac1{\pi^2}+o(1)\Bigr)(\log Q)^2 ;
+\]
+the sum is $1.65$, $3.06$ and $6.27$ for $Q=25$, $101$ and $1001$. This suggests that $F(k)$ is
+unbounded in both directions, with extreme values of order $(\log\log k)^2$, and leads to the
+question whether
+\[
+A(k)=\frac k2\log k+c_0\,k+O\bigl(k\,(\log\log k)^2\bigr).
+\]
+That would contain Conjecture~\ref{conj:asymp} with every $\eta<1$, and Conjecture~\ref{conj:pos}
+for all sufficiently large $k$. I state it as a question only: the evidence is the model above
+and Table~\ref{tab:large}.
+\end{remark}
+
+\section{The mean square of the fluctuation, and almost all moduli}\label{sec:square}
+
+Theorem~\ref{thm:meanA} bounds the mean of $\cT(k)$. This section bounds its mean square:
+$\sum_{k\le x}\cT(k)^2=O(x^3)$, the estimate asked for in Remark~\ref{rem:mean}. Two ranges of $\nu$
+are treated differently. For $\nu\le x^{3/4}$ we use Lemma~\ref{lem:sine} again, now for the products
+$F_\nu F_{\nu'}$ (Lemma~\ref{lem:corr}). For larger $\nu$ that argument loses too much, and Cauchy's
+inequality loses a factor $\log^2x$. Instead, a second formula for $F_\nu(k)$, in terms of the
+inverse of $\nu$ modulo $2k$ (Lemma~\ref{lem:inverse}), shows that the terms with large $\nu$ are
+small for every single $k$ (Proposition~\ref{prop:tail}). There the bound~\eqref{eq:weil} is used
+at the even modulus $2k$.
+
+\begin{lemma}[$F_\nu(k)$ through the inverse of $\nu$ modulo $2k$]\label{lem:inverse}
+Let $k\ge2$, let $\nu\ge3$ be odd with $\gcd(\nu,k)=1$, and let $\bar\nu$ be an integer with
+$\nu\bar\nu\equiv1\pmod{2k}$. For $\rho\in\Z$ put $\sg_k(\rho)=1$ if the least non-negative residue
+of $\rho$ modulo $2k$ is smaller than $k$, and $\sg_k(\rho)=-1$ otherwise. Then
+\[
+F_\nu(k)=-\sum_{\substack{0<j<\nu\\ j\text{ odd}}}\cot\frac{\pi j}{2\nu}\;\sg_k(-j\bar\nu).
+\]
+\end{lemma}
+\begin{proof}
+Let $\sigma$ be the function on $\Z/\nu\Z$ of the proof of Lemma~\ref{lem:sine}. Both $\sigma$ and
+$t\mapsto\tan\frac{\pi kt}\nu$ are odd, so $F_\nu(k)=\frac12\sum_{t\bmod\nu}\sigma(t)\tan\frac{\pi kt}\nu$.
+Let $u$ be an integer with $2ku\equiv1\pmod\nu$. The numbers $s_j=\frac{\nu-j}2$, for odd $j$ with
+$|j|<\nu$, represent every non-zero residue modulo $\nu$ exactly once, and
+$\tan\frac{\pi s_j}\nu=\cot\frac{\pi j}{2\nu}$. The residue $t$ with $kt\equiv s_j$ is
+$t\equiv-uj$, because $2k\cdot(-uj)\equiv-j\equiv2s_j\pmod\nu$. Hence
+\[
+F_\nu(k)=\frac12\sum_{\substack{|j|<\nu\\ j\text{ odd}}}\sigma(-uj)\cot\frac{\pi j}{2\nu}
+=-\sum_{\substack{0<j<\nu\\ j\text{ odd}}}\sigma(uj)\cot\frac{\pi j}{2\nu},
+\]
+and it remains to show that $\sigma(uj)=\sg_k(-j\bar\nu)$ for $0<j<\nu$.
+
+The number $2ku+\nu\bar\nu-1$ is divisible by $\nu$ and by $2k$, hence by $2k\nu$, so
+$\frac u\nu\equiv\frac1{2k\nu}-\frac{\bar\nu}{2k}\pmod1$. Let $\rho$ be the least non-negative
+residue of $-j\bar\nu$ modulo $2k$. Then $\frac{uj}\nu\equiv\frac{\rho+j/\nu}{2k}\pmod1$, and the
+right side lies strictly between $0$ and $1$ because $0<j/\nu<1$; so it is the fractional part of
+$uj/\nu$. By definition, $\sigma(uj)=1$ if this fractional part lies in $(0,\frac12)$, and
+$\sigma(uj)=-1$ if it lies in $(\frac12,1)$. The first holds if $\rho\le k-1$ and the second if
+$\rho\ge k$.
+\end{proof}
+
+\begin{lemma}[sums of $\sg_k$ over intervals]\label{lem:sgsum}
+Let $k\ge2$ and let $j\ge1$ be odd. For every interval $J\subseteq[1,k]$,
+\[
+\Bigl|\sum_{\substack{\nu\in J\\ \gcd(\nu,2k)=1}}\sg_k(-j\bar\nu)\Bigr|
+\le\tau(2k)^2\,(1+\log k)\Bigl(\gcd(j,k)+(2k)^{1/2}\,(2+\log k)\Bigr),
+\]
+where $\bar\nu$ denotes an inverse of $\nu$ modulo $2k$.
+\end{lemma}
+\begin{proof}
+Put $c=2k$. For $\rho\in\Z$,
+\[
+\sg_k(\rho)=\sum_{m\bmod c}\hat s(m)\,e\Bigl(\frac{m\rho}c\Bigr),\qquad
+\hat s(m)=\frac1c\sum_{\rho=0}^{c-1}\sg_k(\rho)\,e\Bigl(-\frac{m\rho}c\Bigr).
+\]
+Since $\sg_k(\rho+k)=-\sg_k(\rho)$, we have $\hat s(m)=0$ for even $m$, and for odd $m$
+\[
+\hat s(m)=\frac2c\sum_{\rho=0}^{k-1}e\Bigl(-\frac{m\rho}c\Bigr)=\frac4{c\,(1-e(-m/c))},\qquad
+|\hat s(m)|=\frac1{k\,|\sin(\pi m/2k)|}\le\frac1{|m|}\quad(1\le|m|\le k).
+\]
+The odd residues modulo $c$ are represented by the odd $m$ with $-k<m\le k$.
+
+Let $a\in\Z$. The numbers of $J$ are distinct modulo $c$, so
+\[
+\sum_{\substack{\nu\in J\\ \gcd(\nu,c)=1}}e\Bigl(\frac{a\bar\nu}c\Bigr)
+=\frac1c\sum_{h\bmod c}\Bigl(\sum_{n\in J}e\Bigl(-\frac{hn}c\Bigr)\Bigr)K(h,a;c).
+\]
+The sum over $n$ is at most $k$ in absolute value for $h\equiv0$, and at most
+$1/|\sin(\pi h/c)|\le k/|h|$ for $1\le|h|\le k$. The sum $K(0,a;c)$ is a Ramanujan sum, and
+$|K(0,a;c)|\le\gcd(a,c)$. For $h\not\equiv0$ we use~\eqref{eq:weil} and
+$\sum_{1\le h\le k}\gcd(h,c)^{1/2}/h\le\sum_{d\mid c}d^{1/2}\sum_{h\le k,\ d\mid h}\frac1h\le\tau(c)\,(1+\log k)$.
+This gives
+\[
+\Bigl|\sum_{\substack{\nu\in J\\ \gcd(\nu,c)=1}}e\Bigl(\frac{a\bar\nu}c\Bigr)\Bigr|
+\le\frac12\gcd(a,c)+\tau(c)^2\,c^{1/2}\,(1+\log k).
+\]
+Now take $a=-mj$ with $m$ odd, multiply by $|\hat s(m)|\le1/|m|$ and sum over the odd $m$ with
+$-k<m\le k$. Here $\gcd(mj,c)\le\gcd(m,k)\gcd(j,k)$,
+$\sum_{1\le|m|\le k}\gcd(m,k)/|m|\le2\,\tau(k)\,(1+\log k)$ and
+$\sum_{1\le|m|\le k,\ m\text{ odd}}1/|m|\le2+\log k$. So the sum of the lemma is at most
+$\gcd(j,k)\,\tau(k)\,(1+\log k)+\tau(c)^2c^{1/2}(1+\log k)(2+\log k)$, which does not exceed the
+bound stated because $\tau(k)\le\tau(c)^2$.
+\end{proof}
+
+\begin{proposition}[the terms with large $\nu$]\label{prop:tail}
+For every $k\ge2$ and every real $Y\ge1$,
+\[
+\Bigl|\,2\sum_{\substack{Y<\nu<k\\ \nu\text{ odd}}}\cot\frac{\pi\nu}{2k}\,\frac{F_\nu(k)}\nu\,\Bigr|
+\le2\,\tau(2k)^2\,(2+\log k)^3\,\frac{k^{3/2}}Y .
+\]
+\end{proposition}
+\begin{proof}
+Consider first the terms with $\gcd(\nu,k)=1$, and call their sum $\cT^{*}_Y(k)$. By
+Lemma~\ref{lem:inverse},
+\[
+\cT^{*}_Y(k)=-2\sum_{\substack{1\le j<k\\ j\text{ odd}}}\ \sum_{\nu}\cot\frac{\pi\nu}{2k}\cdot
+\frac1\nu\cot\frac{\pi j}{2\nu}\cdot\sg_k(-j\bar\nu),
+\]
+where $\nu$ runs over the odd numbers prime to $k$ with $\max(Y,j)<\nu<k$. Fix $j$. As a function
+of $\nu$ in this range, $\cot\frac{\pi\nu}{2k}$ is positive, decreases, and is less than
+$\frac{2k}{\pi Y}$. The factor $\frac1\nu\cot\frac{\pi j}{2\nu}$ equals $\frac2{\pi j}\,y\cot y$
+with $y=\frac{\pi j}{2\nu}\in(0,\frac\pi2)$; it is positive, increases with $\nu$, and is less
+than $\frac2{\pi j}$. Summation by parts, once for each of the two factors, bounds the inner sum by
+$\frac{2k}{\pi Y}\cdot\frac2{\pi j}$ times the bound of Lemma~\ref{lem:sgsum}. Therefore
+\[
+|\cT^{*}_Y(k)|\le\frac{8k}{\pi^2Y}\,\tau(2k)^2\,(1+\log k)\sum_{\substack{1\le j<k\\ j\text{ odd}}}
+\frac1j\Bigl(\gcd(j,k)+(2k)^{1/2}(2+\log k)\Bigr).
+\]
+Since $\sum_{j<k}\gcd(j,k)/j\le\tau(k)\,(1+\log k)$, $\tau(k)\le2k^{1/2}$ and
+$\sum_{j<k,\ j\text{ odd}}1/j\le1+\frac12\log k$, the sum over $j$ is at most
+$(2k)^{1/2}(2+\log k)^2$, and
+\[
+|\cT^{*}_Y(k)|\le\frac{8\sqrt2}{\pi^2}\,\tau(2k)^2\,(2+\log k)^3\,\frac{k^{3/2}}Y .
+\]
+This holds for every real $Y>0$. For the remaining terms let $d=\gcd(\nu,k)$, $\nu=d\nu'$ and
+$k=dk'$. Then $F_\nu(k)=F_{\nu'}(k')$, as in the proof of Proposition~\ref{prop:decomp}, and
+$\cot\frac{\pi\nu}{2k}=\cot\frac{\pi\nu'}{2k'}$. So the sum of the proposition equals
+$\sum_{d\mid k,\ d\text{ odd},\ d<k}\frac1d\,\cT^{*}_{Y/d}(k/d)$, and the claim follows from
+$\tau(2k/d)\le\tau(2k)$, $\sum_{d\text{ odd}}d^{-3/2}<1.69$ and $\frac{8\sqrt2}{\pi^2}\cdot1.69<2$.
+\end{proof}
+
+\begin{lemma}[correlations of $F_\nu$ and $F_{\nu'}$]\label{lem:corr}
+Let $\nu,\nu'\ge3$ be odd, and let $D_\nu=2\,\tau(\nu)^3(1+\log\nu)^2\nu^{1/2}$ be the bound of
+Lemma~\ref{lem:sine}. For all integers $K<K'$,
+\[
+\Bigl|\sum_{K<k\le K'}F_\nu(k)\,F_{\nu'}(k)\Bigr|
+\le D_\nu D_{\nu'}\Bigl(\gcd(\nu,\nu')\,(K'-K)+\nu\nu'\bigl(1+\log(\nu\nu')\bigr)\Bigr).
+\]
+\end{lemma}
+\begin{proof}
+Write $\Delta_\nu$ for the function $\Delta$ of Lemma~\ref{lem:sine}. By~\eqref{eq:sine},
+\[
+F_\nu(k)\,F_{\nu'}(k)=\frac12\sum_{b\bmod\nu}\ \sum_{b'\bmod\nu'}\Delta_\nu(b)\,\Delta_{\nu'}(b')
+\Bigl(\cos2\pi k\Bigl(\frac b\nu-\frac{b'}{\nu'}\Bigr)-\cos2\pi k\Bigl(\frac b\nu+\frac{b'}{\nu'}\Bigr)\Bigr).
+\]
+A sum of $\cos2\pi k\theta$ over $N$ consecutive integers $k$ is at most $\min(N,1/(2\|\theta\|))$
+in absolute value, where $\|\theta\|$ is the distance from $\theta$ to the nearest integer. Since
+$b'\mapsto-b'$ permutes the residues, the left side of the lemma is at most
+$D_\nu D_{\nu'}\sum_{b,b'}\min\bigl(N,1/(2\|\frac b\nu-\frac{b'}{\nu'}\|)\bigr)$ with $N=K'-K$.
+Let $g=\gcd(\nu,\nu')$ and $L=\nu\nu'/g$. Then $\frac b\nu-\frac{b'}{\nu'}=\frac cL$ with
+$c=b\,\frac{\nu'}g-b'\,\frac\nu g$, and $(b,b')\mapsto c$ is a homomorphism of
+$\Z/\nu\Z\times\Z/\nu'\Z$ onto $\Z/L\Z$, because $\nu/g$ and $\nu'/g$ are coprime. So every residue
+$c$ modulo $L$ occurs $g$ times, and the double sum is at most
+$g\bigl(N+L\sum_{1\le c\le L/2}\frac1c\bigr)\le gN+\nu\nu'(1+\log L)$.
+\end{proof}
+
+\begin{theorem}[mean square]\label{thm:square}
+There is an absolute constant $C$ such that for every $x\ge2$
+\[
+\sum_{2\le k\le x}\cT(k)^2\le C\,x^3,\qquad
+\sum_{2\le k\le x}\Bigl(A(k)-\frac k2\log k-c_0\,k\Bigr)^2\le C\,x^3,\qquad
+\sum_{2\le k\le x}F(k)^2\le C\,x ,
+\]
+where $F(k)=A(k)/k-\frac12\log k-c_0$ is the fluctuation of Section~\ref{sec:conj}.
+\end{theorem}
+\begin{proof}
+Put $Y=x^{3/4}$ and $\cT(k)=\cT_1(k)+\cT_2(k)$, where $\cT_1(k)$ contains the terms of $\cT(k)$ with
+$\nu\le Y$ and $\cT_2(k)$ those with $\nu>Y$. Then
+\[
+\sum_{2\le k\le x}\cT_1(k)^2=4\sum_{\nu,\nu'\le Y}\frac1{\nu\nu'}\sum_{\max(\nu,\nu')<k\le x}
+\cot\frac{\pi\nu}{2k}\,\cot\frac{\pi\nu'}{2k}\,F_\nu(k)\,F_{\nu'}(k),
+\]
+where $\nu$ and $\nu'$ run over the odd numbers from $3$ to $Y$. The product of the two cotangents
+is positive, increases with $k$, and is at most $\frac{4x^2}{\pi^2\nu\nu'}$. By partial summation
+and Lemma~\ref{lem:corr} the inner sum is at most
+$\frac{4x^2}{\pi^2\nu\nu'}\,D_\nu D_{\nu'}\bigl(\gcd(\nu,\nu')\,x+\nu\nu'(1+2\log Y)\bigr)$ in
+absolute value. Hence
+\[
+\sum_{2\le k\le x}\cT_1(k)^2\le\frac{16x^2}{\pi^2}\Bigl(x\sum_{\nu,\nu'}\frac{\gcd(\nu,\nu')\,D_\nu D_{\nu'}}{(\nu\nu')^2}
++(1+2\log Y)\Bigl(\sum_{\nu\le Y}\frac{D_\nu}\nu\Bigr)^2\Bigr).
+\]
+Since $\tau(n)^3(1+\log n)^2\ll n^{1/8}$, we have $D_\nu\ll\nu^{5/8}$. So the first double sum,
+extended over all odd $\nu,\nu'\ge3$, converges: it is at most a constant times
+\[
+\sum_{g\ge1}g\sum_{\substack{g\mid\nu\\ g\mid\nu'}}(\nu\nu')^{-11/8}
+\le\sum_{g\ge1}g^{-7/4}\Bigl(\sum_{m\ge1}m^{-11/8}\Bigr)^2 .
+\]
+In the second term $\sum_{\nu\le Y}D_\nu/\nu\ll Y^{5/8}$, so this term is
+$O(Y^{5/4}\log x)=O(x^{15/16}\log x)$. Hence $\sum_{k\le x}\cT_1(k)^2\ll x^3$.
+
+There are no terms in $\cT_2(k)$ if $k\le Y$. For $Y<k\le x$, Proposition~\ref{prop:tail} and
+$\tau(2k)^2(2+\log k)^3\ll k^{1/16}$ give $|\cT_2(k)|\ll x^{1/16}\,x^{3/2}/Y=x^{13/16}$, so
+$\sum_{k\le x}\cT_2(k)^2\ll x^{21/8}$. The first bound of the theorem follows from
+$\cT^2\le2\cT_1^2+2\cT_2^2$. The second follows from the first, because
+$A(k)-\frac k2\log k-c_0k$ differs from $\cT(k)$ by at most $\frac32$ (Theorem~\ref{thm:decomp}).
+For the third, note that $A(k)-\frac k2\log k-c_0k=k\,F(k)$; so
+$\sum_{z/2<k\le z}F(k)^2\le\frac4{z^2}\cdot C\,z^3$ for every $z\ge2$, and one sums this over
+$z=x,\frac x2,\frac x4,\dots$ (with a larger constant $C$).
+\end{proof}
+
+\begin{corollary}[almost all moduli]\label{cor:almost}
+Let $C$ be the constant of Theorem~\ref{thm:square}, and let $x\ge3$.
+\begin{itemize}
+\item[(a)] For every $T>0$, the number of $k\le x$ with $|A(k)-\frac k2\log k-c_0k|>Tk$ is at most
+$Cx/T^2$. Consequently, for every function $\psi$ with $\psi(k)\to\infty$, the inequality
+$|A(k)-\frac k2\log k|\le k\,\psi(k)$ holds for all $k$ outside a set of density $0$. So
+Conjecture~\ref{conj:asymp} holds for almost all $k$, in this stronger form.
+\item[(b)] The number of $k\le x$ with $A(k)\le0$ is $O(x/(\log x)^2)$. So
+Conjecture~\ref{conj:pos} holds for almost all $k$.
+\item[(c)] The number of $k\le x$ with $S(k)\le0$ is $O(x/(\log x)^{\delta_0})$, where
+$\delta_0=1-\frac{1+\log\log2}{\log2}=0.0860\ldots$ is the exponent of Section~\ref{sec:conj}. So
+$S(k)>0$ for almost all $k$; more precisely, for every function $\psi$ with $\psi(k)\to\infty$,
+\[
+S(k)=\frac k2\log k-\frac{P(k)}{\vtwo(k)+2}+O\bigl(k\,\psi(k)\bigr)\quad\text{and}\quad
+S(k)=\Bigl(\frac12+o(1)\Bigr)k\log k
+\]
+for all $k$ outside a set of density $0$.
+\end{itemize}
+\end{corollary}
+\begin{proof}
+(a) The first statement is Chebyshev's inequality for the third sum of Theorem~\ref{thm:square},
+since the condition says $|F(k)|>T$. If $|F(k)|\le\psi(k)-1$, then
+$|A(k)-\frac k2\log k|\le k\,\psi(k)$. Given $T>0$, we have $\psi(k)-1\ge T$ for all $k$ beyond some
+$k_T$, so the number of exceptions up to $x$ is at most $k_T+Cx/T^2$; their upper density is at
+most $C/T^2$ for every $T$.
+
+(b) If $\sqrt x<k\le x$ and $A(k)\le0$, then $F(k)\le-\frac12\log k-c_0<-\frac14\log x$. By~(a)
+there are at most $16\,Cx/(\log x)^2$ such $k$, and there are at most $\sqrt x$ numbers
+$k\le\sqrt x$.
+
+(c) Let $\sqrt x<k\le x$ and $S(k)\le0$. By Theorem~\ref{thm:split},
+$A(k)\le P(k)/(\vtwo(k)+2)\le\frac12k\,\tau(k)$, because
+$P(k)/k=\prod_{p^a\|k}\bigl(1+a(1-\frac1p)\bigr)\le\tau(k)$. If $A(k)\le\frac k4\log k$, then
+$F(k)<-\frac18\log x$, which by~(a) happens for at most $64\,Cx/(\log x)^2$ values of $k$.
+Otherwise $\tau(k)>\frac12\log k\ge\frac14\log x$. To count these $k$, let $0<\theta<1$. The
+function $\tau^\theta$ is the Dirichlet convolution of $1$ with the multiplicative function $g$
+given by $g(p^a)=(a+1)^\theta-a^\theta\in[0,1]$, so
+\[
+\sum_{k\le x}\tau(k)^\theta=\sum_{d\le x}g(d)\Bigl\lfloor\frac xd\Bigr\rfloor
+\le x\prod_{p\le x}\Bigl(1+\frac{2^\theta-1}p+\sum_{a\ge2}\frac1{p^a}\Bigr)\ll x\,(\log x)^{2^\theta-1}
+\]
+by Mertens' theorem. Hence the number of $k\le x$ with $\tau(k)>\frac14\log x$ is
+$O\bigl(x(\log x)^{2^\theta-1-\theta}\bigr)$. The exponent is smallest for $2^\theta=1/\log2$, that
+is, $\theta=0.5287\ldots$, and its value there is $-\delta_0$. With the at most $\sqrt x$ numbers
+$k\le\sqrt x$, this gives the bound for the number of $k\le x$ with $S(k)\le0$. The remaining
+statements follow
+from~(a), Theorem~\ref{thm:split} and the bound $P(k)\le k\,\tau(k)$, since the argument just given
+also shows that $\tau(k)\le\frac14\log k$ for almost all $k$, and the same with any smaller
+positive constant in place of $\frac14$.
+\end{proof}
+
+\begin{remark}[numerical values, and what remains open]\label{rem:square}
+The constant that the proof of Theorem~\ref{thm:square} gives is very large, because of the
+divisor functions in Lemma~\ref{lem:sine}. The table of $A(k)$ gives
+$\sum_{2\le k\le x}(A(k)-\frac k2\log k-c_0k)^2=0.083\,x^3$, $0.087\,x^3$ and $0.088\,x^3$ for
+$x=10^3$, $10^4$ and $10^5$, and $\sum_{2\le k\le x}F(k)^2=0.23\,x$, $0.26\,x$ and $0.26\,x$. Among the $k\le10^5$ there are
+$5560$ with $|F(k)|>1$, $336$ with $|F(k)|>\frac32$ and two with $|F(k)|>2$. For the eight moduli
+$1009$, $3465$, $4096$, $10007$, $15015$, $30030$, $32768$ and $50021$ the left side of
+Proposition~\ref{prop:tail} is at most $0.78\,k^{3/2}/Y$ for every $Y$.
+
+Part~(c) of Corollary~\ref{cor:almost} proves the upper bound in the heuristic of
+Section~\ref{sec:conj} for the number of negative values of $S(k)$; I have no lower bound. The
+bound decays so slowly that it says nothing about the range of the computations: the share of the
+$k\le x$ with $S(k)\le0$ is $0.10\%$, $1.51\%$ and $2.55\%$ for $x=10^3$, $10^4$ and $10^5$, and
+it is still growing there.
+
+The conjectures themselves, which concern every $k$, remain open. Conjecture~\ref{conj:asymp}
+is known only along the primes~\cite{Fraser}, and Conjecture~\ref{conj:pos} only for $k\le10^5$,
+for the moduli of Table~\ref{tab:large}, for the primes up to $6\cdot10^6$ and for all
+sufficiently large primes~\cite{Fraser}. Proposition~\ref{prop:tail} with $Y=k^{1/2+\delta}$ shows
+what is missing: for every $\delta>0$,
+\[
+\cT(k)=2\sum_{\substack{3\le\nu\le k^{1/2+\delta}\\ \nu\text{ odd}}}\cot\frac{\pi\nu}{2k}\,\frac{F_\nu(k)}\nu
++O_\delta\bigl(k^{1-\delta/2}\bigr),
+\]
+so only the terms with $\nu$ up to about $\sqrt k$ matter, and a bound $o(k\log k)$ for this short
+sum at every $k$ would give $A(k)\sim\frac k2\log k$ for all $k$. I do not know whether $F(k)$ has
+a limiting distribution; Theorem~\ref{thm:square} and the model of Section~\ref{sec:fluct} suggest
+that it has.
+
+For a prime $\nu=p$, the formula for $\Delta$ as a correlation in the proof of
+Lemma~\ref{lem:sine} and the orthogonality of the characters modulo $p$ give
+\[
+\sum_{n\bmod p}F_p(n)^2=p\sum_{b\bmod p}\Delta(b)^2=\frac{4p}{p-1}\sum_{\chi(-1)=-1}\Bigl|\sum_{0<t<p/2}\chi(t)\Bigr|^4 ,
+\]
+the sum being over the odd characters modulo $p$. Numerically the left side divided by $p^3$ is
+$0.7483$, $0.7498$ and $0.7500$ for $p=10007$, $100003$ and $1000003$, and for every odd
+$\nu\le1001$, prime or not, it is below $\frac34$ (Section~\ref{sec:comp}). So the bound $\sum_{n\bmod\nu}F_\nu(n)^2\ll\nu^3$ mentioned in
+Remark~\ref{rem:mean} appears to hold with the constant $\frac34$; the proof above does not need
+it.
+\end{remark}
+
+\FloatBarrier
 \section{Computations}\label{sec:comp}
 
 All values are exact. Since $j+\lfloor hj/k\rfloor=\lfloor(h+k)j/k\rfloor$ and
@@ -761,6 +1703,67 @@ the description of the zeros of $E$, for all odd $k\le10^5$.
 sums agree with arbitrary-precision arithmetic for $3007$ values of $h$ at $k=3234846615$.
 \end{itemize}
 
+\paragraph{Sections~\ref{sec:every} to~\ref{sec:square}.} The six new values of $A(k)$ in
+Table~\ref{tab:large} come from a third program, which evaluates the same floor sums for a single
+modulus $k<2^{32}$. It takes $41$ seconds at $k=6.7\cdot10^8$ and $219$ seconds at
+$k=3.3\cdot10^9$ on two cores; it agrees with the table of $A(k)$ at twelve moduli and with
+$A(111546435)=1071373014$, the value that follows from $S(111546435)$ and Theorem~\ref{thm:split}.
+The predictions in Table~\ref{tab:large} for these six moduli were computed before the exact
+values.
+
+The other numbers quoted in Sections~\ref{sec:every} to~\ref{sec:square} come from one script, which
+reads the table of $A(k)$ and takes about $35$ seconds. The integrals $I$, $\Ie$ and $D$ are computed by
+Gauss--Legendre quadrature on dyadic intervals. Its checks are the following.
+\begin{itemize}
+\item Lemma~\ref{lem:recip}: all $2006$ pairs $(m,\nu)$ with $2\le m\le60$ and odd $\nu\le2m+5$,
+of which $387$ are not coprime and $1077$ have $\nu>m$; the two sides differ by at most
+$1.2\cdot10^{-12}$.
+\item Lemma~\ref{lem:kernel}: $\Ie=I+D$ within $10^{-11}$ at $440$ values of $\lambda$ in
+$[10^{-4},1]$. On this set $\pi D(\lambda)/\lambda$ lies in $[1.000,1.234]$,
+$\rEv(\lambda)/\lambda$ in $[0.181,0.275]$ and $\rOd(\lambda)/\lambda$ in $[-0.960,-0.818]$, well
+inside the bounds proved; the limits as $\lambda\to0$ appear to be $\frac{\pi^2}8$,
+$\frac{\pi^2}{36}$ and $-\frac{7\pi^2}{72}$. The constant $c_t=\gamma+\log\frac2\pi$ is confirmed to
+ten digits.
+\item Theorem~\ref{thm:decomp}: $A(k)=\Psi(k)+\cT(k)$ within $2\cdot10^{-12}$ for every
+$2\le k\le300$, and within $2\cdot10^{-9}$ at $k=1001$, $3465$, $4096$ and $10000$. The difference
+$\Psi(k)-\frac k2\log k-c_0k$ lies in $[-0.408,-0.367]$ for odd $k\le300$ and in $[-0.244,-0.173]$
+for even $k\le300$; it is $-0.40762$ at $k=100001$ and $-0.24404$ at $k=100000$. In
+Remark~\ref{rem:every}, $|\vartheta_m|\le0.31$ for $2\le m\le3000$.
+\item Lemma~\ref{lem:sine}: the identity~\eqref{eq:sine}, the formula for $\Delta$ in terms of
+$\sigma$ (for $\nu\le61$) and the bound for $\hat\sigma$, for every odd $\nu\le201$; there
+$|\Delta(b)|$ is at most $0.009$ times the bound of the lemma. The formula for $W(m,n;b)$: all
+$b$, $m$, $n$ at $\nu=9$, $15$, $21$ and $45$. The bound~\eqref{eq:weil}: all odd $q\le151$ and
+all $u$, $v$, by direct summation; the largest quotient of the two sides is $0.997$, at $q=139$.
+A second computation, by a two-dimensional discrete Fourier transform, covers all moduli
+$2\le q\le256$, the even ones included: the largest quotient is $0.997$, at $q=211$, and for even
+$q$ it is $0.436$, at $q=32$.
+\item Lemma~\ref{lem:partial}: for $\nu=101$, $105$, $315$, $1001$, $1009$, $3465$, $10007$ and
+$15015$ the largest sum of $F_\nu$ over an interval is between $0.38\,\nu^{3/2}$ and
+$1.59\,\nu^{3/2}$, and $\sum_{n\bmod\nu}F_\nu(n)^2$ is between $0.30\,\nu^3$ and $0.75\,\nu^3$.
+\item Lemma~\ref{lem:meanP}: with Pillai's function computed for all $k\le4\cdot10^6$, the left
+side minus the main term is between $-0.03\,x^{3/2}$ and $0.07\,x^{3/2}$ for every $997$th $x$ in
+$[10^3,4\cdot10^6]$; for~\eqref{eq:oddP} the difference is $0.008\,y^{3/2}$ at $y=4\cdot10^6$.
+\item Theorem~\ref{thm:meanA} and Corollary~\ref{cor:meanS}: Table~\ref{tab:mean}.
+\item Proposition~\ref{prop:periodic}: the identity for $\cT(k)/k$ at $k=45$, $105$, $256$, $1001$
+and $2310$, within $10^{-15}$. For every odd $q\le1001$ the largest value of $\Fst_q$ is
+$\Fst_q(1)$, and it differs from
+$\frac{\varphi(q)}\pi\bigl(\log q+c_I+\sum_{p\mid q}\frac{\log p}{p-1}\bigr)$ by at most $0.27$.
+\item Lemma~\ref{lem:inverse}: $3237$ random pairs $(\nu,k)$ with $\gcd(\nu,2k)=1$, $\nu<6000$ and
+$k<4000$; the two sides differ by at most $2\cdot10^{-11}$ of their size. Lemma~\ref{lem:sgsum}: for
+$k=1009$, $4096$, $10007$, $30030$, $65536$, $100003$ and $j=1$, $3$, $5$, $15$, $105$, $1001$ the
+largest sum over an interval is at most $2.94\,k^{1/2}$, a thousandth of the bound of the lemma.
+\item Proposition~\ref{prop:tail}: the eight moduli of Remark~\ref{rem:square}, all $Y$.
+Lemma~\ref{lem:corr}, with $\max_b|\Delta_\nu(b)|$ in place of $D_\nu$: $3000$ random choices of
+$\nu$, $\nu'<400$ and an interval; the largest quotient of the two sides is $0.67$.
+\item Theorem~\ref{thm:square} and Corollary~\ref{cor:almost}: the values of
+Remark~\ref{rem:square}. $A(k)>0$ for all $k\le10^5$, and $S(k)\le0$ for $1$, $151$ and $2553$
+values of $k$ up to $10^3$, $10^4$ and $10^5$. For $2^\theta=1/\log2$ the quotient of
+$\sum_{k\le x}\tau(k)^\theta$ by $x(\log x)^{2^\theta-1}$ is $1.13$, $1.14$ and $1.14$ at these $x$.
+\item Remark~\ref{rem:square}: the identity for primes at $p=101$ and $p=1009$, to ten digits.
+For every odd $\nu\le1001$ the sum $\sum_{n\bmod\nu}F_\nu(n)^2$ is at most $0.7455\,\nu^3$; the
+largest quotient occurs at the prime $\nu=997$.
+\end{itemize}
+
 \begin{thebibliography}{99}
 
 \bibitem{BBMXZ} B.~C.~Berndt, R.~N.~Bhat, J.~L.~Meyer, L.~Xie and A.~Zaharescu, An arithmetic sum
@@ -773,11 +1776,25 @@ version~3 of 9 January 2026).
 theory of the classical theta-functions, \emph{SIAM Journal on Mathematical Analysis} 15 (1984),
 143--150, \href{https://doi.org/10.1137/0515011}{doi:10.1137/0515011}.
 
+\bibitem{BY} B.~C.~Berndt and B.~P.~Yeap, Explicit evaluations and reciprocity theorems for finite
+trigonometric sums, \emph{Advances in Applied Mathematics} 29 (2002), 358--385,
+\href{https://doi.org/10.1016/S0196-8858(02)00020-9}{doi:10.1016/S0196-8858(02)00020-9}. (Cited
+for the method; not read.)
+
 \bibitem{BGar} J.~Bourgain and M.~Z.~Garaev, Sumsets of reciprocals in prime fields and multilinear
 Kloosterman sums, \emph{Izvestiya: Mathematics} 78 (2014), 656--707.
 
 \bibitem{BGarRings} J.~Bourgain and M.~Z.~Garaev, Kloosterman sums in residue rings, \emph{Acta
 Arithmetica} 164 (2014), 43--64.
+
+\bibitem{CS} J.~Chidambaraswamy and R.~Sitaramachandrarao, Asymptotic results for a class of
+arithmetical functions, \emph{Monatshefte f\"ur Mathematik} 99 (1985), 19--27,
+\href{https://doi.org/10.1007/BF01300735}{doi:10.1007/BF01300735}. (Cited as in~\cite{HT}; not
+read.)
+
+\bibitem{Est} {\raggedright T.~Estermann, On Kloosterman's sum, \emph{Mathematika} 8 (1961),
+83--86, \href{https://doi.org/10.1112/S0025579300002187}{doi:10.1112/S0025579300002187}. (Not
+read; the bound is used in the form of~\cite[Corollary~11.12]{IK}.)\par}
 
 \bibitem{FC} {\raggedright Google DeepMind, \emph{formal-conjectures}, file
 \path{FormalConjectures/Arxiv/2501.03234/ArithmeticSumS.lean}, commit \texttt{9097e2f}.
@@ -788,9 +1805,20 @@ Berndt, Bhat, Meyer, Xie and Zaharescu, preprint with a Lean formalization, Nove
 \url{https://github.com/samsonmaximus/theta-sum}; Zenodo version of 4 November 2026,
 \href{https://doi.org/10.5281/zenodo.23935368}{doi:10.5281/zenodo.23935368}.
 
+\bibitem{HT} R.~Heyman and L.~T\'oth, On certain sums of arithmetic functions involving the gcd and
+lcm of two positive integers, \emph{Results in Mathematics} 76 (2021), Paper No.~49,
+\href{https://doi.org/10.1007/s00025-020-01337-7}{doi:10.1007/s00025-020-01337-7};
+\href{https://arxiv.org/abs/2011.02254}{arXiv:2011.02254}. (Introduction only.)
+
 \bibitem{Ito} H.~Ito, A density result for elliptic Dedekind sums, \emph{Acta Arithmetica} 112
 (2004), 199--208, \href{https://doi.org/10.4064/aa112-2-7}{doi:10.4064/aa112-2-7}. (Cited as
 in~\cite{MST}; not read.)
+
+\bibitem{IK} H.~Iwaniec and E.~Kowalski, \emph{Analytic Number Theory}, American Mathematical
+Society Colloquium Publications 53, 2004,
+\href{https://doi.org/10.1090/coll/053}{doi:10.1090/coll/053}. (Corollary~11.12 is quoted as it is
+cited in the literature; the book was not consulted. For all moduli up to $256$ the bound was
+checked by computation, Section~\ref{sec:comp}.)
 
 \bibitem{Korolev} M.~A.~Korolev, Karatsuba's method for estimating Kloosterman sums, \emph{Sbornik:
 Mathematics} 207 (2016), 1142--1158.
@@ -804,11 +1832,19 @@ Euclidean algorithm and a conjecture of Ito on Dedekind sums, \emph{Mathematisch
 (2023), 291--320,
 \href{https://doi.org/10.1007/s00208-022-02452-2}{doi:10.1007/s00208-022-02452-2}.
 
+\bibitem{MST2} P.~Minelli, A.~Sourmelidis and M.~Technau, On restricted averages of Dedekind sums,
+\emph{International Mathematics Research Notices} 2024, no.~10, 8485--8502,
+\href{https://doi.org/10.1093/imrn/rnad283}{doi:10.1093/imrn/rnad283}. (Abstract only.)
+
 \bibitem{Issue} {\raggedright Stayfoool (GitHub user name), issue~7589 of the repository
 of~\cite{FC}, opened 24 October 2026: a reduction of the conjectures of~\cite{BBMXZ} for primes to
 lower bounds for the half-range sum $\rest(k)$, with verification programs.
 \url{https://github.com/google-deepmind/formal-conjectures/issues/7589}; programs at
 \url{https://gist.github.com/Stayfoool/7ac48ab72927a2a306151e4ff94dc3e1}.\par}
+
+\bibitem{Weil} A.~Weil, On some exponential sums, \emph{Proceedings of the National Academy of
+Sciences of the USA} 34 (1948), 204--207,
+\href{https://doi.org/10.1073/pnas.34.5.204}{doi:10.1073/pnas.34.5.204}. (Not read.)
 
 \bibitem{Yu1} Y.~Yu, $S(k)$ positivity conjecture: a modulo $64$ formula for odd prime powers,
 preprint, Zenodo, 1 December 2026.
