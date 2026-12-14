@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """decomposition_checks.py
 
-Numerical checks for Sections 7 to 10 of the note "The theta-function sum S(k) at composite k"
-(fifth version): the reciprocity law and the decomposition A(k) = Psi(k) + T(k) at every modulus,
-the mean values of A(k) and S(k), the fluctuation term, and the mean square of the fluctuation.
+Numerical checks for Sections 7 to 12 of the note "The theta-function sum S(k) at composite k"
+(sixth version): the reciprocity law and the decomposition A(k) = Psi(k) + T(k) at every modulus,
+the mean values of A(k) and S(k), the fluctuation term, the mean square of the fluctuation, its
+mean values on residue classes of the modulus, and the number of negative values of S(k).
 
 Usage:
     python3 decomposition_checks.py A_values_2_100000.csv [--large] [--save-model FILE.npz]
 
 Requires NumPy only.  --large adds the truncated tangent-sum formula at fourteen moduli between
-2.5e5 and 3.3e9.  The whole run takes about 35 seconds on two cores.
+2.5e5 and 3.3e9.  The whole run takes about 40 seconds on two cores.
 
 Notation (as in the note).  For odd nu >= 3,  F_nu(n) = sum_{t=1}^{(nu-1)/2} tan(pi n t / nu);
     I(lam)   = (1/pi) int_0^oo (cosh w - cosh lam w) / (sinh w sinh lam w) dw     (odd moduli),
@@ -18,7 +19,8 @@ Notation (as in the note).  For odd nu >= 3,  F_nu(n) = sum_{t=1}^{(nu-1)/2} tan
     C_m(nu)  = sum_{0<a<m, a odd} cot(pi nu a / 2m),
     Psi(k)   = (2/k) sum_{nu odd < k} cot(pi nu / 2k) I_k(nu/k),   I_k = I (k odd), I_e (k even),
     T(k)     = 2 sum_{3 <= nu < k, nu odd} cot(pi nu / 2k) F_nu(k) / nu,
-    sg_k(r)  = 1 if r mod 2k < k, and -1 otherwise  (Section 10).
+    sg_k(r)  = 1 if r mod 2k < k, and -1 otherwise  (Section 10),
+    m(c; q)  = the mean value of F(k) = A(k)/k - (1/2) log k - c0 over k = c mod q  (Section 11).
 """
 import math
 import sys
@@ -110,10 +112,17 @@ def F_nu(nu, n):
 
 
 def F_table(nu):
-    """The values F_nu(0), ..., F_nu(nu - 1)."""
-    r = np.arange(nu, dtype=np.int64)[:, None]
+    """The values F_nu(0), ..., F_nu(nu - 1), computed in blocks of rows."""
+    if nu < 3:
+        return np.zeros(max(nu, 1))
+    tanv = np.tan(PI * np.arange(nu) / nu)
     t = np.arange(1, (nu - 1) // 2 + 1, dtype=np.int64)[None, :]
-    return np.tan(PI * np.arange(nu) / nu)[(r * t) % nu].sum(axis=1)
+    out = np.empty(nu)
+    step = max(1, 4_000_000 // t.shape[1])
+    for a in range(0, nu, step):
+        r = np.arange(a, min(nu, a + step), dtype=np.int64)[:, None]
+        out[a:a + step] = tanv[(r * t) % nu].sum(axis=1)
+    return out
 
 
 def Psi(k):
@@ -266,6 +275,85 @@ def half_interval_fourth_moment(p):
         n += m
     sums = np.fft.fft((pw <= (p - 1) // 2).astype(np.float64))
     return 4 * p / (p - 1) * float((np.abs(sums[1::2]) ** 4).sum()) / p ** 3
+
+
+def mobius_table(n):
+    """mu(0), ..., mu(n) as small integers."""
+    sieve = np.ones(n + 1, bool)
+    sieve[:2] = False
+    for i in range(2, int(n ** 0.5) + 1):
+        if sieve[i]:
+            sieve[i * i::i] = False
+    mu = np.ones(n + 1, dtype=np.int8)
+    for p in np.nonzero(sieve)[0]:
+        p = int(p)
+        mu[p::p] *= -1
+        if p * p <= n:
+            mu[p * p::p * p] = 0
+    return mu
+
+
+def odd_prime_divisors(n):
+    out = []
+    while n % 2 == 0:
+        n //= 2
+    p = 3
+    while p * p <= n:
+        if n % p == 0:
+            out.append(p)
+            while n % p == 0:
+                n //= p
+        p += 2
+    if n > 1:
+        out.append(n)
+    return out
+
+
+class ClassMeans:
+    """The mean value m(c; q) of Section 11, formula (13), with the sum over f cut at f_max."""
+
+    def __init__(self, f_max=1_000_001):
+        mu = mobius_table(f_max)
+        self.f_odd = np.arange(1, f_max + 1, 2, dtype=np.int64)
+        self.w_odd = mu[self.f_odd] / self.f_odd.astype(float) ** 2
+        self.tables = {}
+
+    def table(self, nu):
+        if nu not in self.tables:
+            self.tables[nu] = F_table(nu)
+        return self.tables[nu]
+
+    def C(self, d):
+        """C(d) = F_d(1)."""
+        return float(self.table(d)[1])
+
+    def odd_divisors(self, q):
+        while q % 2 == 0:
+            q //= 2
+        return [d for d in range(3, q + 1, 2) if q % d == 0], q
+
+    def m(self, c, q):
+        divs, q1 = self.odd_divisors(q)
+        tot = 0.0
+        for d in divs:
+            w = self.w_odd.copy()
+            z = PI ** 4 / 64
+            for p in odd_prime_divisors(q1 // d):
+                w[self.f_odd % p == 0] = 0.0
+                z *= (1 - p ** -2) ** 2
+            tot += z / d ** 2 * float((w * self.table(d)[(c * self.f_odd) % d]).sum())
+        return 4 / PI * tot
+
+    def Sigma(self, q):
+        return sum(self.C(d) / d ** 2 for d in self.odd_divisors(q)[0])
+
+
+def elementary_symmetric(a, r):
+    e = np.zeros(r + 1)
+    e[0] = 1.0
+    for x in a:
+        e[1:] = e[1:] + x * e[:-1]
+    return float(e[r])
 
 
 LARGE_S = [
@@ -448,7 +536,7 @@ def main(argv):
 
     print("\n[7] Mean values")
     NQ = 4_000_000
-    Pi_, _ = pillai_table(NQ)
+    Pi_, sieve_q = pillai_table(NQ)
     assert Pi_[12] == 40 and Pi_[15] == 45 and Pi_[945] == 9477
     v2 = two_adic(NQ)
     kq = np.arange(NQ + 1, dtype=np.int64)
@@ -649,9 +737,245 @@ def main(argv):
         print(f"    prime nu = {p}: sum over n of F_p(n)^2 / p^3 = {float((F_table(p) ** 2).sum()) / p ** 3:.10f}; through the characters: {half_interval_fourth_moment(p):.10f}")
     print("    the same quotient through the characters: " + ", ".join(f"{half_interval_fourth_moment(p):.5f} (p = {p})" for p in (10007, 100003, 1000003)))
 
+    # ------------------------------------------------------------------ Section 11
+    print("\n[10] Residue classes of the modulus: mean values of F, and large values of both signs")
+    kall = np.arange(N + 1, dtype=np.int64)
+    Ffl = np.zeros(N + 1)
+    Ffl[2:] = A[2:] / kall[2:] - 0.5 * np.log(kall[2:]) - C0
+    cm = ClassMeans()
+    mu_s = mobius_table(2000)
+    tau_s = np.zeros(2001, dtype=np.int64)
+    for d in range(1, 2001):
+        tau_s[d::d] += 1
+
+    sqf_divisors = {}
+
+    def E_mean(nu, c, d):
+        """E_nu(c; d) = sum over f | j of mu(f) tau(j/f) F_d(c f), j = nu/d."""
+        j = nu // d
+        if j not in sqf_divisors:
+            sqf_divisors[j] = [f for f in range(1, j + 1) if j % f == 0 and mu_s[f] != 0]
+        Fd = cm.table(d)
+        return float(sum(int(mu_s[f]) * int(tau_s[j // f]) * Fd[(c * f) % d] for f in sqf_divisors[j]))
+
+    # Lemma 39
+    worst_b = 0.0
+    for nu in range(3, 602, 2):
+        tab = cm.table(nu)
+        worst_b = max(worst_b, float(np.abs(tab).max() / tab[1]))
+    th_max, lo_min = 0.0, 9.0
+    for nu in range(3, 20002, 2):
+        a = np.arange(1, nu, 2)
+        Cnu = float((1 / np.tan(PI * a / (2 * nu))).sum())
+        th_max = max(th_max, abs((Cnu - nu / PI * (math.log(nu) + C_I)) * nu))
+        lo_min = min(lo_min, Cnu * PI / nu - math.log(nu))
+    print(f"    Lemma 39(b): largest |F_nu(n)| / F_nu(1) over odd nu <= 601 and all n: {worst_b:.12f}")
+    print(f"    Lemma 39(c), all odd nu <= 20001: C(nu) = (nu/pi)(log nu + c_I) + theta/nu with |theta| <= {th_max:.4f} (bound 0.6); "
+          f"smallest pi C(nu)/nu - log nu = {lo_min:.4f} (bound 1/2)")
+
+    # Lemma 40
+    n_tr, worst = 0, 0.0
+    for nu in range(3, 602, 2):
+        tab = cm.table(nu)
+        for d in range(1, nu + 1, 2):
+            if nu % d:
+                continue
+            for c in range(d):
+                exact = float(tab[c::d].mean())
+                worst = max(worst, abs(exact - (E_mean(nu, c, d) if d > 1 else 0.0)) / (1 + abs(exact)))
+                n_tr += 1
+    print(f"    Lemma 40, mean of F_nu over n = c mod d: all {n_tr} triples (odd nu <= 601, d | nu, c mod d); largest relative difference {worst:.1e}")
+
+    # Lemma 41
+    print("    Lemma 41, F(k) = (4/pi) sum_{3 <= nu <= Y} F_nu(k)/nu^2 + R_Y(k) with Y = k^(3/4):")
+    print("           k       Y     F(k)     short sum    R_Y(k)    bound of the lemma")
+    worst_R = (0.0, 0)
+    for k in (1009, 3465, 4096, 10007, 15015, 30030, 30031, 32768, 45045, 50021, 60061, 65536, 75075, 90090, 90091, 99991, 100000):
+        Y = k ** 0.75
+        short = 4 / PI * sum(F_nu(nu, k) / nu ** 2 for nu in range(3, int(Y) + 1, 2))
+        R = Ffl[k] - short
+        bound = 3 / (2 * k) + 2 * tau_fast(2 * k) ** 2 * (2 + math.log(k)) ** 3 * math.sqrt(k) / Y + 2 * Y * Y * (2 + math.log(Y)) / (PI ** 2 * k * k)
+        if abs(R) > worst_R[0]:
+            worst_R = (abs(R), k)
+        print(f"      {k:7d}  {int(Y):6d}  {Ffl[k]:+.4f}    {short:+.4f}    {R:+.4f}    {bound:10.1f}")
+    print(f"      largest |R_Y(k)|: {worst_R[0]:.4f} at k = {worst_R[1]}; the bound is far from sharp in this range, as in Proposition 34")
+
+    # Theorem 42
+    L2 = float(sum(1 / (3 * n + 1) ** 2 - 1 / (3 * n + 2) ** 2 for n in range(4_000_000)))
+    kappa = 4 / PI * (2 - 12 / PI ** 2)
+    print(f"    Theorem 42(c): L(2, chi_3) = {L2:.7f}; sqrt(3) pi^3 / (180 L(2, chi_3)) = {math.sqrt(3) * PI ** 3 / (180 * L2):.6f}; formula (13) at q = 3: {cm.m(1, 3):.6f}")
+    print(f"    Theorem 42(d): kappa = {kappa:.4f}, 3 pi / 4 = {3 * PI / 4:.4f}")
+    print("         q      c    m(c;q)    mean of F over 1000 <= k <= 1e5, k = c mod q   (st. error, number)    kappa Sigma(q)   (3 pi/4) Sigma(q)")
+    sel0 = kall >= 1000
+    zs = []
+    for q, cs in ((3, (1, 2, 0)), (5, (1, 2)), (7, (1, 2, 3)), (9, (1, 2, 4)), (15, (1, 2, 4, 7)), (21, (1,)), (35, (1,)), (45, (1,)),
+                  (105, (1, 2, 104)), (315, (1,)), (1155, (1, 1154)), (3465, (1,)), (15015, (1,))):
+        sig = cm.Sigma(q)
+        for c in cs:
+            vals = Ffl[sel0 & (kall % q == c)]
+            mc = cm.m(c, q)
+            se = float(vals.std() / math.sqrt(len(vals)))
+            zs.append((vals.mean() - mc) / se)
+            assert abs(mc) <= 3 * PI / 4 * sig + 1e-9 and (c != 1 or mc >= kappa * sig)
+            print(f"      {q:6d} {c:5d}   {mc:+.4f}        {vals.mean():+.4f}   ({se:.4f}, {len(vals):5d})" + (f"                     {kappa * sig:.4f}          {3 * PI / 4 * sig:.4f}" if c == 1 else ""))
+    print(f"      (table - formula) / st. error over these {len(zs)} classes: mean {np.mean(zs):+.2f}, largest {max(abs(z) for z in zs):.2f}")
+    par = [float(Ffl[sel0 & (kall % q == c)].mean()) for q, c in ((2, 0), (2, 1), (6, 1), (6, 4), (12, 7), (12, 10))]
+    print(f"    Theorem 42(b), the same means on even k, odd k: {par[0]:+.4f}, {par[1]:+.4f} (formula 0);  on k = 1 mod 6, 4 mod 6, 7 mod 12, 10 mod 12: "
+          f"{par[2]:+.4f}, {par[3]:+.4f}, {par[4]:+.4f}, {par[5]:+.4f} (formula m(1;3) = {cm.m(1, 3):+.4f} each; m(1;6) = {cm.m(1, 6):+.4f}, m(7;12) = {cm.m(7, 12):+.4f})")
+    Kd = 50000
+    dy = (kall > Kd) & (kall <= 2 * Kd)
+    worst_dy = 0.0
+    line = []
+    for q, c in ((3, 1), (3, 2), (5, 1), (7, 1), (9, 1), (15, 1), (21, 1), (35, 1), (45, 1), (105, 1), (105, 104), (315, 1), (1155, 1)):
+        val = q / Kd * float(Ffl[dy & (kall % q == c)].sum())
+        diff = val - cm.m(c, q)
+        worst_dy = max(worst_dy, abs(diff) / (math.sqrt(q) * Kd ** -0.25))
+        line.append(f"{diff:+.4f} ({q}, {c})")
+    print("    Theorem 42(a), K = 50000: (q/K) sum of F over K < k <= 2K, k = c mod q, minus m(c;q), for (q, c):")
+    print("      " + ", ".join(line))
+    print(f"      largest |difference| / (q^(1/2) K^(-1/4)): {worst_dy:.4f}")
+    worst_block = 0.0
+    for q in (3, 15, 105):
+        kset = np.arange(Kd + 1 + ((1 - (Kd + 1)) % q), 2 * Kd + 1, q)
+        for nu in range(3, 302, 2):
+            d = gcd(nu, q)
+            lhs = float(cm.table(nu)[kset % nu].sum()) - Kd / q * (E_mean(nu, 1, d) if d > 1 else 0.0)
+            worst_block = max(worst_block, abs(lhs) / (3 * (nu // d) * cm.C(nu)))
+    print(f"      inequality (15), q = 3, 15, 105, c = 1, odd nu <= 301: largest left side / right side {worst_block:.4f}")
+    V = 20001
+    mu_v = mobius_table(V)
+    tau_v = np.zeros(V + 1)
+    for d in range(1, V + 1):
+        tau_v[d::d] += 1
+    worst_tail = 0.0
+    for q in (3, 15, 105):
+        absE = np.zeros(V + 1)
+        for d in cm.odd_divisors(q)[0]:
+            J = V // d
+            conv = np.zeros(J + 1)
+            Fd = cm.table(d)
+            for f in range(1, J + 1, 2):
+                if mu_v[f] != 0 and gcd(f, q // d) == 1:
+                    conv[f::f] += int(mu_v[f]) * Fd[f % d] * tau_v[1:J // f + 1]
+            for j in range(1, J + 1, 2):
+                if gcd(j, q // d) == 1:
+                    absE[d * j] = abs(conv[j])
+        nus = np.arange(V + 1, dtype=float)
+        nus[0] = 1.0
+        csum = np.cumsum((absE / nus ** 2)[::-1])[::-1]
+        for Y in (3, 10, 100, 1000):
+            worst_tail = max(worst_tail, 4 / PI * float(csum[Y + 1]) / (14 * tau(q) / math.sqrt(Y)))
+    print(f"      tail in Step 3, q = 3, 15, 105, Y = 3, 10, 100, 1000, terms up to nu = {V}: largest quotient by 14 tau(q) Y^(-1/2): {worst_tail:.4f}")
+
+    # Theorem 43 and Remark 44
+    order = np.argsort(Ffl[1000:]) + 1000
+    top, bot = order[-200:], order[:200]
+    PRS = (3, 5, 7, 11, 13, 17, 19, 23)
+
+    def where(k):
+        plus = ", ".join(str(p) for p in PRS if k % p == 1) or "none of them"
+        minus = ", ".join(str(p) for p in PRS if k % p == p - 1) or "none of them"
+        return f"k = +1 modulo {plus}; k = -1 modulo {minus} (primes 3 to 23)"
+
+    print(f"    extremes of F for 1000 <= k <= {N}:")
+    for k in list(order[-3:][::-1]) + list(order[:3]):
+        print(f"      F({int(k)}) = {Ffl[k]:+.4f};  {where(int(k))}")
+    print(f"      of the 200 largest values: {int((top % 3 == 1).sum())} at k = 1 mod 3, {int((top % 15 == 1).sum())} at k = 1 mod 15; "
+          f"of the 200 smallest: {int((bot % 3 == 2).sum())} at k = 2 mod 3, {int((bot % 15 == 14).sum())} at k = -1 mod 15")
+    print("      F(k) at the k = -1 mod 15015: " + " ".join(f"{Ffl[k]:+.2f}" for k in range(15014, N + 1, 15015)))
+    print(f"      (2/3) m(1;3)^2 = {2 / 3 * cm.m(1, 3) ** 2:.4f};  mean of F^2 over 2 <= k <= {N}: {float((Ffl[2:] ** 2).mean()):.4f}")
+    cstar = 4 / PI ** 2 * (2 - 12 / PI ** 2) * 4 * math.exp(GAMMA) / PI ** 2
+    primes_all = np.nonzero(sieve_q[:10 ** 6 + 1])[0]
+    print(f"    Theorem 43: c* = {cstar:.4f}.  For q = product of the odd primes up to y:")
+    print("             y   (kappa/pi) sum_{d | q} (log d)/d   divided by (log y)^2      m(1;q) / (log y)^2")
+    for y in (3, 5, 7, 11, 13, 101, 1009, 10007, 10 ** 5, 10 ** 6):
+        ps = primes_all[(primes_all >= 3) & (primes_all <= y)].astype(float)
+        low = kappa / PI * float((np.log(ps) / (ps + 1)).sum()) * float(np.exp(np.log1p(1 / ps).sum()))
+        qy = int(np.prod(ps)) if y <= 13 else 0
+        print(f"      {y:8d}          {low:8.4f}                     {low / math.log(y) ** 2:.4f}" + (f"                  {cm.m(1, qy) / math.log(y) ** 2:.4f}" if qy else ""))
+
+    def divisor_list(fact):
+        ds = [1]
+        for p, a in fact:
+            ds = [d * p ** i for d in ds for i in range(a + 1)]
+        return ds
+
+    def C_any(d):
+        """C(d): exact for d <= 20001, and (d/pi)(log d + c_I) beyond (Remark 23: the error is at most 0.6/d)."""
+        return C_direct(d, 1) if d <= 20001 else d / PI * (math.log(d) + C_I)
+
+    def sigma_parts(fact):
+        """q, Sigma(q) and the terms f = 1 of (13) for c = 1."""
+        q = int(np.prod([p ** a for p, a in fact]))
+        sig = lead = 0.0
+        for d in divisor_list(fact):
+            if d < 3:
+                continue
+            z = PI ** 4 / 64
+            for p, _ in fact:
+                if (q // d) % p == 0:
+                    z *= (1 - p ** -2) ** 2
+            sig += C_any(d) / d ** 2
+            lead += z * C_any(d) / d ** 2
+        return q, sig, 4 / PI * lead
+
+    print("    Remark 44: the terms f = 1 of (13) against m(1;q), and two large q against exact values of Table 5")
+    line = []
+    for y in (3, 5, 7, 11, 13):
+        q, sig, lead = sigma_parts([(int(p), 1) for p in primes_all[(primes_all >= 3) & (primes_all <= y)]])
+        line.append(f"{cm.m(1, q) / lead:.4f} (q = {q})")
+    print("      m(1;q) / (terms f = 1): " + ", ".join(line))
+    large_exact = {k: a_val / k - 0.5 * math.log(k) - C0 for k, _, a_val in LARGE_A}
+    eight = [(3, 1), (5, 1), (7, 1), (11, 1), (13, 1), (17, 1), (19, 1), (23, 1)]
+    for fact, mult in ((eight, 6), ([(3, 2), (5, 2)] + eight[2:], 2)):
+        q, sig, lead = sigma_parts(fact)
+        print(f"      q = {q}: kappa Sigma(q) = {kappa * sig:.4f}, terms f = 1: {lead:.4f}, (3 pi/4) Sigma(q) = {3 * PI / 4 * sig:.4f};  "
+              f"exact F({mult * q + 1}) = {large_exact[mult * q + 1]:+.4f}, F({mult * q - 1}) = {large_exact[mult * q - 1]:+.4f}")
+
+    # ------------------------------------------------------------------ Section 12
+    print("\n[11] The number of negative values of S(k)")
+    omega = np.zeros(N + 1, dtype=np.int64)
+    for p in primes_all[primes_all <= N]:
+        omega[int(p)::int(p)] += 1
+    print(f"    S(k) < 0 for {int((S[2:] < 0).sum())} of the moduli 2 <= k <= {N}; by the number of distinct prime factors:")
+    print("      omega(k)   number of k   with S(k) < 0    share")
+    for w in range(1, int(omega.max()) + 1):
+        sel = (omega == w) & (kall >= 2)
+        neg = sel & (S < 0)
+        print(f"         {w}         {int(sel.sum()):6d}        {int(neg.sum()):6d}      {100 * neg.sum() / sel.sum():6.2f}%")
+    lam = 1 / math.log(2)
+    print(f"    lambda = 1/log 2 = {lam:.6f};  lambda (1 - log lambda) = {lam * (1 - math.log(lam)):.6f} = 1 - delta_0 = {1 - delta0:.6f};  1/2 + lambda = {0.5 + lam:.4f}")
+    x5 = 10 ** 5
+    L5 = math.log(x5) + 2 * math.sqrt(math.log(x5)) + 3
+    R5 = math.ceil(math.log2(L5)) + 1
+    first = [int(p) for p in primes_all if p > R5][:R5]
+    print(f"    x = 10^5: L = {L5:.2f}, R = {R5}; smallest product of R primes above R: {' * '.join(map(str, first))} = {int(np.prod(first))}")
+    print(f"    (log x)^(-delta_0) at x = 10^5 and x = 10^100: {math.log(1e5) ** -delta0:.3f}, {(100 * math.log(10)) ** -delta0:.3f}")
+    ok_step1 = True
+    for Rr in range(2, 9):
+        cand = [int(p) for p in primes_all if p > Rr][:Rr + 4]
+        vals = np.array([2 - 1 / p for p in cand])
+        ok_step1 &= float(np.sort(vals)[:Rr].prod()) > 2 ** (Rr - 1)
+    print(f"    Step 1, P(k)/k > 2^(R-1) for odd squarefree k with R prime factors above R, R = 2, ..., 8 (smallest primes, the worst case): {bool(ok_step1)}")
+    rng2 = np.random.default_rng(20261214)
+    worst_el = 9.0
+    for _ in range(400):
+        n_ = int(rng2.integers(3, 40))
+        r_ = int(rng2.integers(2, min(n_, 9) + 1))
+        a_ = rng2.random(n_) ** 3
+        S1, S2 = float(a_.sum()), float((a_ * a_).sum())
+        worst_el = min(worst_el, (math.factorial(r_) * elementary_symmetric(a_, r_) - (S1 ** r_ - r_ * (r_ - 1) / 2 * S2 * S1 ** (r_ - 2))) / S1 ** r_)
+    line = []
+    for lo_, hi_, r_ in ((5, 1000, 4), (6, 20000, 5), (7, 200000, 6)):
+        a_ = 1 / primes_all[(primes_all > lo_) & (primes_all <= hi_)].astype(float)
+        S1, S2 = float(a_.sum()), float((a_ * a_).sum())
+        line.append(f"r = {r_}, {lo_} < p <= {hi_}: {math.factorial(r_) * elementary_symmetric(a_, r_):.5f} >= {S1 ** r_ - r_ * (r_ - 1) / 2 * S2 * S1 ** (r_ - 2):.5f}")
+    assert worst_el > -1e-12
+    print(f"    inequality (16): 400 random cases, smallest (left - right) / S_1^r = {max(worst_el, 0.0):.1e} (equality for r = 2); reciprocals of primes: " + "; ".join(line))
+
     big_rows = []
     if large:
-        print("\n[10] Large moduli: exact F(k) against the truncated formula T_V(k)/k, V = 30001")
+        print("\n[12] Large moduli: exact F(k) against the truncated formula T_V(k)/k, V = 30001")
         rows = []
         for k, fact, s in LARGE_S:
             twoB = twice_B(k, fact)

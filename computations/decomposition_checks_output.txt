@@ -119,7 +119,109 @@ constants: c_I = 0.8187801402, c0 = 0.239934103632, c_P = 2.379638, c_Q = 1.6864
     prime nu = 1009: sum over n of F_p(n)^2 / p^3 = 0.7414419874; through the characters: 0.7414419874
     the same quotient through the characters: 0.74830 (p = 10007), 0.74977 (p = 100003), 0.74997 (p = 1000003)
 
-[10] Large moduli: exact F(k) against the truncated formula T_V(k)/k, V = 30001
+[10] Residue classes of the modulus: mean values of F, and large values of both signs
+    Lemma 39(b): largest |F_nu(n)| / F_nu(1) over odd nu <= 601 and all n: 1.000000000000
+    Lemma 39(c), all odd nu <= 20001: C(nu) = (nu/pi)(log nu + c_I) + theta/nu with |theta| <= 0.3054 (bound 0.6); smallest pi C(nu)/nu - log nu = 0.7152 (bound 1/2)
+    Lemma 40, mean of F_nu over n = c mod d: all 111611 triples (odd nu <= 601, d | nu, c mod d); largest relative difference 2.4e-11
+    Lemma 41, F(k) = (4/pi) sum_{3 <= nu <= Y} F_nu(k)/nu^2 + R_Y(k) with Y = k^(3/4):
+           k       Y     F(k)     short sum    R_Y(k)    bound of the lemma
+         1009     179  +0.6704    +0.5771    +0.0933        4025.3
+         3465     451  -0.1207    -0.1205    -0.0001      628123.2
+         4096     512  +1.1363    +1.1573    -0.0209       53821.2
+        10007    1000  -0.5315    -0.5319    +0.0004        4508.3
+        15015    1356  +0.0760    +0.0700    +0.0061     1160162.2
+        30030    2281  -0.1953    -0.1926    -0.0027     2611877.0
+        30031    2281  +1.4034    +1.3976    +0.0059       18138.0
+        32768    2435  -0.8755    -0.8335    -0.0420       81853.5
+        45045    3091  -0.0639    -0.0496    -0.0143     2601073.7
+        50021    3344  -0.4321    -0.4436    +0.0114        4508.7
+        60061    3836  +1.4561    +1.4580    -0.0019       17976.5
+        65536    4096  +0.4007    +0.4123    -0.0116       90846.7
+        75075    4535  -0.2158    -0.2235    +0.0076     2576369.3
+        90090    5200  -0.1337    -0.1317    -0.0019     5770755.6
+        90091    5200  +1.6649    +1.6715    -0.0066       17811.0
+        99991    5623  +1.4975    +1.5049    -0.0074        4440.2
+       100000    5623  +0.3527    +0.3692    -0.0165      489527.1
+      largest |R_Y(k)|: 0.0933 at k = 1009; the bound is far from sharp in this range, as in Proposition 34
+    Theorem 42(c): L(2, chi_3) = 0.7813024; sqrt(3) pi^3 / (180 L(2, chi_3)) = 0.381873; formula (13) at q = 3: 0.381873
+    Theorem 42(d): kappa = 0.9984, 3 pi / 4 = 2.3562
+         q      c    m(c;q)    mean of F over 1000 <= k <= 1e5, k = c mod q   (st. error, number)    kappa Sigma(q)   (3 pi/4) Sigma(q)
+           3     1   +0.3819        +0.3817   (0.0024, 33001)                     0.1921          0.4534
+           3     2   -0.3819        -0.3817   (0.0024, 33000)
+           3     0   +0.0000        +0.0000   (0.0018, 33000)
+           5     1   +0.3109        +0.3107   (0.0033, 19800)                     0.1519          0.3585
+           5     2   +0.1537        +0.1537   (0.0035, 19800)
+           7     1   +0.2164        +0.2162   (0.0044, 14143)                     0.1246          0.2941
+           7     2   -0.1262        -0.1261   (0.0038, 14143)
+           7     3   +0.2113        +0.2110   (0.0040, 14143)
+           9     1   +0.5094        +0.5089   (0.0040, 11001)                     0.2982          0.7038
+           9     2   -0.1970        -0.1971   (0.0041, 11000)
+           9     4   +0.4392        +0.4393   (0.0040, 11000)
+          15     1   +0.7054        +0.7047   (0.0047,  6600)                     0.4187          0.9881
+          15     2   -0.2565        -0.2563   (0.0046,  6600)
+          15     4   +0.0191        +0.0192   (0.0047,  6600)
+          15     7   +0.6053        +0.6050   (0.0045,  6600)
+          21     1   +0.6695        +0.6686   (0.0059,  4714)                     0.3752          0.8855
+          35     1   +0.5830        +0.5814   (0.0086,  2829)                     0.3163          0.7464
+          45     1   +0.8546        +0.8526   (0.0076,  2200)                     0.5574          1.3156
+         105     1   +1.0597        +1.0552   (0.0102,   943)                     0.6580          1.5530
+         105     2   -0.3347        -0.3356   (0.0103,   943)
+         105   104   -1.0597        -1.0569   (0.0102,   943)
+         315     1   +1.2305        +1.2169   (0.0158,   314)                     0.8284          1.9551
+        1155     1   +1.3544        +1.3179   (0.0276,    86)                     0.8693          2.0514
+        1155  1154   -1.3544        -1.3254   (0.0288,    86)
+        3465     1   +1.5481        +1.4869   (0.0352,    28)                     1.0658          2.5151
+       15015     1   +1.6498        +1.5688   (0.0462,     6)                     1.0822          2.5540
+      (table - formula) / st. error over these 26 classes: mean -0.23, largest 1.75
+    Theorem 42(b), the same means on even k, odd k: +0.0000, -0.0000 (formula 0);  on k = 1 mod 6, 4 mod 6, 7 mod 12, 10 mod 12: +0.3816, +0.3818, +0.3821, +0.3819 (formula m(1;3) = +0.3819 each; m(1;6) = +0.3819, m(7;12) = +0.3819)
+    Theorem 42(a), K = 50000: (q/K) sum of F over K < k <= 2K, k = c mod q, minus m(c;q), for (q, c):
+      -0.0001 (3, 1), +0.0001 (3, 2), -0.0000 (5, 1), +0.0000 (7, 1), -0.0002 (9, 1), -0.0003 (15, 1), -0.0005 (21, 1), -0.0008 (35, 1), -0.0014 (45, 1), -0.0023 (105, 1), -0.0015 (105, 104), -0.0107 (315, 1), -0.0290 (1155, 1)
+      largest |difference| / (q^(1/2) K^(-1/4)): 0.0128
+      inequality (15), q = 3, 15, 105, c = 1, odd nu <= 301: largest left side / right side 0.1111
+      tail in Step 3, q = 3, 15, 105, Y = 3, 10, 100, 1000, terms up to nu = 20001: largest quotient by 14 tau(q) Y^(-1/2): 0.0142
+    extremes of F for 1000 <= k <= 100000:
+      F(96391) = +2.0437;  k = +1 modulo 3, 5, 7, 17; k = -1 modulo none of them (primes 3 to 23)
+      F(87466) = +2.0025;  k = +1 modulo 3, 5, 7, 17; k = -1 modulo none of them (primes 3 to 23)
+      F(96526) = +1.9112;  k = +1 modulo 3, 5, 11, 13; k = -1 modulo none of them (primes 3 to 23)
+      F(68723) = -1.9593;  k = +1 modulo none of them; k = -1 modulo 3, 23 (primes 3 to 23)
+      F(58013) = -1.9590;  k = +1 modulo none of them; k = -1 modulo 3, 11 (primes 3 to 23)
+      F(90089) = -1.9387;  k = +1 modulo none of them; k = -1 modulo 3, 5, 7, 11, 13 (primes 3 to 23)
+      of the 200 largest values: 200 at k = 1 mod 3, 143 at k = 1 mod 15; of the 200 smallest: 200 at k = 2 mod 3, 140 at k = -1 mod 15
+      F(k) at the k = -1 mod 15015: -1.32 -1.03 -1.43 -1.65 -1.87 -1.94
+      (2/3) m(1;3)^2 = 0.0972;  mean of F^2 over 2 <= k <= 100000: 0.2632
+    Theorem 43: c* = 0.2294.  For q = product of the odd primes up to y:
+             y   (kappa/pi) sum_{d | q} (log d)/d   divided by (log y)^2      m(1;q) / (log y)^2
+             3            0.1164                     0.0964                  0.3164
+             5            0.2761                     0.1066                  0.2723
+             7            0.4568                     0.1206                  0.2799
+            11            0.6251                     0.1087                  0.2355
+            13            0.7982                     0.1213                  0.2508
+           101            3.0423                     0.1428
+          1009            7.9657                     0.1665
+         10007           15.3945                     0.1814
+        100000           25.2796                     0.1907
+       1000000           37.6149                     0.1971
+    Remark 44: the terms f = 1 of (13) against m(1;q), and two large q against exact values of Table 5
+      m(1;q) / (terms f = 1): 1.0239 (q = 3), 0.9776 (q = 15), 0.9940 (q = 105), 0.9913 (q = 1155), 0.9907 (q = 15015)
+      q = 111546435: kappa Sigma(q) = 1.6489, terms f = 1: 2.4574, (3 pi/4) Sigma(q) = 3.8914;  exact F(669278611) = +2.3393, F(669278609) = -2.5207
+      q = 1673196525: kappa Sigma(q) = 2.0944, terms f = 1: 2.8847, (3 pi/4) Sigma(q) = 4.9426;  exact F(3346393051) = +2.9298, F(3346393049) = -2.6647
+
+[11] The number of negative values of S(k)
+    S(k) < 0 for 2553 of the moduli 2 <= k <= 100000; by the number of distinct prime factors:
+      omega(k)   number of k   with S(k) < 0    share
+         1           9700             0        0.00%
+         2          33759            11        0.03%
+         3          38844           494        1.27%
+         4          15855          1416        8.93%
+         5           1816           607       33.43%
+         6             25            25      100.00%
+    lambda = 1/log 2 = 1.442695;  lambda (1 - log lambda) = 0.913929 = 1 - delta_0 = 0.913929;  1/2 + lambda = 1.9427
+    x = 10^5: L = 21.30, R = 6; smallest product of R primes above R: 7 * 11 * 13 * 17 * 19 * 23 = 7436429
+    (log x)^(-delta_0) at x = 10^5 and x = 10^100: 0.810, 0.626
+    Step 1, P(k)/k > 2^(R-1) for odd squarefree k with R prime factors above R, R = 2, ..., 8 (smallest primes, the worst case): True
+    inequality (16): 400 random cases, smallest (left - right) / S_1^r = 0.0e+00 (equality for r = 2); reciprocals of primes: r = 4, 5 < p <= 1000: 1.47381 >= 1.42525; r = 5, 6 < p <= 20000: 6.60552 >= 6.35517; r = 6, 7 < p <= 200000: 13.43328 >= 13.07456
+
+[12] Large moduli: exact F(k) against the truncated formula T_V(k)/k, V = 30001
       k            A(k)            S(k)             A/k       F exact    F from nu <= V   difference
            255255         1696626         -3115682     6.6468  +0.1818    +0.1808          +0.0010
           4849845        38821040       -143828928     8.0046  +0.0674    +0.0666          +0.0008
@@ -137,4 +239,4 @@ constants: c_I = 0.8187801402, c0 = 0.239934103632, c_P = 2.379638, c_Q = 1.6864
        3346393051     47302414182      37287431150    14.1353  +2.9298    +2.9083          +0.0215
       root mean square difference: 0.0096 (all 14), 0.0139 (the last six); largest 0.0215
 
-done in 33 s
+done in 36 s

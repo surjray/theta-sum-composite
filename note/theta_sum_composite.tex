@@ -1,4 +1,4 @@
-% The theta-function sum S(k) at composite k.  Working note, 13 December 2026 (fifth version).
+% The theta-function sum S(k) at composite k.  Working note, 14 December 2026 (sixth version).
 % Compile with pdfLaTeX (three passes). The bibliography is part of this file.
 % Figure 1 is the file fluctuation_model_vs_exact.png, which must lie beside this file.
 \documentclass[11pt]{article}
@@ -36,7 +36,10 @@
 
 \title{The theta-function sum $S(k)$ at composite $k$:\\ an exact gcd-sum term and an elementary bound}
 \author{Working note prepared with Claude for Surjyendu Ray}
-\date{13 December 2026\\[2pt]{\small fifth version: the decomposition of $A(k)$ at every modulus
+\date{14 December 2026\\[2pt]{\small sixth version: the mean value of the fluctuation on residue
+classes of the modulus and large values of both signs (Section~\ref{sec:classes}), the number of
+negative values of $S(k)$ (Section~\ref{sec:negative}).\\ Fifth version, 13 December 2026: the
+decomposition of $A(k)$ at every modulus
 (Section~\ref{sec:every}), the mean values of $A(k)$ and $S(k)$ (Section~\ref{sec:mean}), the
 fluctuation term (Section~\ref{sec:fluct}), the mean square and almost all moduli
 (Section~\ref{sec:square}).\\ Fourth version, 11 December 2026: the half-range form of $A(k)$
@@ -72,7 +75,12 @@ The tangent-sum term is also small in mean square:
 $\sum_{k\le x}\bigl(A(k)-\frac12k\log k-c_0k\bigr)^2=O(x^3)$. Hence
 $A(k)=\frac12k\log k+O(k\,\psi(k))$ for almost all $k$, for every function $\psi$ that tends to
 infinity, and $A(k)>0$ and $S(k)>0$ for almost all $k$: the number of $k\le x$ with $A(k)\le0$ is
-$O(x/(\log x)^2)$, and the number with $S(k)\le0$ is $O(x/(\log x)^{0.086})$.
+$O(x/(\log x)^2)$, and the number with $S(k)\le0$ is $O(x/(\log x)^{0.086})$. The exponent is
+the right one: for all large $x$, at least $c\,x/\bigl((\log x)^{0.086}(\log\log x)^2\bigr)$ of
+the $k\le x$ have $S(k)<0$. For single $k$ the term $c_0k$ is not the second term of $A(k)$: on each residue class
+of $k$ modulo an odd number the difference $A(k)/k-\frac12\log k-c_0$ has a mean value, which is
+$\pm0.3819$ on the classes $k\equiv\pm1\pmod3$, and
+$A(k)-\frac12k\log k-c_0k=\Omega_\pm\bigl(k(\log\log k)^2\bigr)$.
 We conjecture that $A(k)=\frac12k\log k+O(k(\log k)^{1-\eta})$ and $A(k)>0$ hold for every
 $k$; this is supported by exact values for all $k\le10^5$ and for selected $k$ up to
 $3.3\times10^{9}$. Finally, $A(k)$ is a sum over half of the range of $h$: for odd $k$,
@@ -87,10 +95,14 @@ and~\ref{thm:bound}, Corollary~\ref{cor:neg}(a), the first case of Corollary~\re
 statement that $S(k)/k$ is unbounded below have in addition been formalized in Lean~4 with Mathlib
 (Remarks~\ref{rem:lean} and~\ref{rem:lean2}). Section~\ref{sec:conj} is conjecture.
 Section~\ref{sec:half} is proved in full and was checked against the definitions for all $k\le2001$;
-it is not formalized. Sections~\ref{sec:every}, \ref{sec:mean} and~\ref{sec:square} are proved in
+it is not formalized. Sections~\ref{sec:every}, \ref{sec:mean}, \ref{sec:square},
+\ref{sec:classes} and~\ref{sec:negative} are proved in
 the text; Sections~\ref{sec:mean} and~\ref{sec:square} use the bound of Weil and Estermann for
-Kloosterman sums. They are not
-formalized, and each identity and estimate in their proofs was tested numerically
+Kloosterman sums, and Sections~\ref{sec:classes} and~\ref{sec:negative} rest on
+Section~\ref{sec:square}. They are not
+formalized. Each identity and estimate in the proofs of Sections~\ref{sec:every}, \ref{sec:mean}
+and~\ref{sec:square} was tested numerically, and so were the identities and the estimates of
+Sections~\ref{sec:classes} and~\ref{sec:negative} that are not asymptotic
 (Section~\ref{sec:comp}). With Section~\ref{sec:every}, Proposition~\ref{prop:decomp} no longer
 depends on a lemma of an unrefereed preprint. Section~\ref{sec:fluct} is numerical, apart from one
 exact identity.
@@ -109,12 +121,16 @@ Lemma~3.1 of~\cite{Fraser}, and for primes Theorem~\ref{thm:decomp} is Theorem~4
 of~\cite{Fraser}. The mean value of Pillai's function over odd numbers, which enters
 Lemma~\ref{lem:meanP}, is Theorem~5.1 of~\cite{BBMXZ}. I found no earlier statement of the
 reciprocity law for even moduli, of Theorem~\ref{thm:decomp} for composite $k$, of the mean
-values of $A(k)$ and $S(k)$ (Theorem~\ref{thm:meanA} and Corollary~\ref{cor:meanS}), or of the
+values of $A(k)$ and $S(k)$ (Theorem~\ref{thm:meanA} and Corollary~\ref{cor:meanS}), of the
 mean-square bound and the statements for almost all $k$ (Theorem~\ref{thm:square} and
-Corollary~\ref{cor:almost}). The search
+Corollary~\ref{cor:almost}), of the mean values on residue classes and the large values of both
+signs (Theorems~\ref{thm:classes} and~\ref{thm:omega}), or of the lower bound for the number of
+negative values (Theorem~\ref{thm:negative}). The search
 covered the web, arXiv, Crossref, Zenodo, GitHub and the SciSpace index on 11 and 12 December 2026;
 for Sections~\ref{sec:every} to~\ref{sec:fluct} the web and the SciSpace index were searched again
-on 12 December 2026, and for Section~\ref{sec:square} on 13 December 2026. The note was produced
+on 12 December 2026, and for Section~\ref{sec:square} on 13 December 2026; for
+Sections~\ref{sec:classes} and~\ref{sec:negative} the web, the SciSpace index and GitHub were
+searched on 14 December 2026. The note was produced
 in sessions with Claude.
 \end{abstract}
 
@@ -310,7 +326,7 @@ formal-conjectures library~\cite{FC}, and a second file, \texttt{ThetaSumSplitFC
 they agree with it by \texttt{rfl}. The proofs compile with Lean~4.33.1 and the Mathlib revision
 pinned by~\cite{FC}; they use no axioms other than \texttt{propext}, \texttt{Classical.choice} and
 \texttt{Quot.sound}. Section~\ref{sec:bound} is treated in Remark~\ref{rem:lean2};
-Proposition~\ref{prop:decomp} and Sections~\ref{sec:half} to~\ref{sec:square} are not formalized.
+Proposition~\ref{prop:decomp} and Sections~\ref{sec:half} to~\ref{sec:negative} are not formalized.
 \end{remark}
 
 \section{An elementary bound for \texorpdfstring{$A(k)$}{A(k)}}\label{sec:bound}
@@ -530,6 +546,8 @@ Conjecture~\ref{conj:asymp} is equivalent to $\cT(k)=O\bigl(k(\log k)^{1-\eta}\b
 $k\ge2$, that is, to extending Fraser's estimate of $\cT$ from prime to composite moduli. On
 average over $k$ and in mean square the term $\cT(k)$ is small (Theorems~\ref{thm:meanA}
 and~\ref{thm:square}), so both conjectures hold for almost all $k$ (Corollary~\ref{cor:almost}).
+It is not $O(k)$, however: it takes values of the size $k(\log\log k)^2$ of both signs
+(Theorem~\ref{thm:omega}).
 For a single composite $k$ the Kloosterman sums that arise are then sums to a composite modulus
 (\cite{BGarRings,Korolev} are the natural places to look), and the terms with $\gcd(\nu,k)>1$ have
 to be treated separately; Fraser's estimate for large divisors along arithmetic progressions is
@@ -545,8 +563,9 @@ factors. The first three are $3^5\cdot5^2$, $3^4\cdot5^3$ and $3^6\cdot5^2$, and
 are prime to $5$, namely $3^4\cdot7^3$, $3^5\cdot7^3$ and $3^6\cdot11^2$. Heuristically
 $S(k)<0$ requires about $\log\log k/\log 2$ prime factors, which suggests that the number of
 $k\le x$ with $S(k)<0$ is $x/(\log x)^{\delta_0+o(1)}$ with
-$\delta_0=1-\frac{1+\log\log2}{\log2}=0.0860\ldots$. This is a heuristic;
-Corollary~\ref{cor:almost}(c) proves the upper bound $O(x/(\log x)^{\delta_0})$.
+$\delta_0=1-\frac{1+\log\log2}{\log2}=0.0860\ldots$. Corollary~\ref{cor:almost}(c) and
+Theorem~\ref{thm:negative} prove this: the number lies between
+$c\,x(\log x)^{-\delta_0}(\log\log x)^{-2}$ and $C\,x(\log x)^{-\delta_0}$ for large $x$.
 
 \paragraph{Evidence.} $A(k)$ was computed exactly for all $k\le10^5$. For $k\le20000$ the sums
 $S(k)$ and $\Sprim(k)$ were computed directly as well; for $20000<k\le10^5$ they are derived from
@@ -1377,7 +1396,8 @@ A(k)=\frac k2\log k+c_0\,k+O\bigl(k\,(\log\log k)^2\bigr).
 \]
 That would contain Conjecture~\ref{conj:asymp} with every $\eta<1$, and Conjecture~\ref{conj:pos}
 for all sufficiently large $k$. I state it as a question only: the evidence is the model above
-and Table~\ref{tab:large}.
+and Table~\ref{tab:large}. Theorem~\ref{thm:omega} proves one half of the picture: $F$ is
+unbounded in both directions, and it takes values of the order $(\log\log k)^2$ of both signs.
 \end{remark}
 
 \section{The mean square of the fluctuation, and almost all moduli}\label{sec:square}
@@ -1631,7 +1651,8 @@ $1009$, $3465$, $4096$, $10007$, $15015$, $30030$, $32768$ and $50021$ the left 
 Proposition~\ref{prop:tail} is at most $0.78\,k^{3/2}/Y$ for every $Y$.
 
 Part~(c) of Corollary~\ref{cor:almost} proves the upper bound in the heuristic of
-Section~\ref{sec:conj} for the number of negative values of $S(k)$; I have no lower bound. The
+Section~\ref{sec:conj} for the number of negative values of $S(k)$; Theorem~\ref{thm:negative}
+adds a lower bound of the same order up to a power of $\log\log x$. The
 bound decays so slowly that it says nothing about the range of the computations: the share of the
 $k\le x$ with $S(k)\le0$ is $0.10\%$, $1.51\%$ and $2.55\%$ for $x=10^3$, $10^4$ and $10^5$, and
 it is still growing there.
@@ -1660,6 +1681,424 @@ $0.7483$, $0.7498$ and $0.7500$ for $p=10007$, $100003$ and $1000003$, and for e
 $\nu\le1001$, prime or not, it is below $\frac34$ (Section~\ref{sec:comp}). So the bound $\sum_{n\bmod\nu}F_\nu(n)^2\ll\nu^3$ mentioned in
 Remark~\ref{rem:mean} appears to hold with the constant $\frac34$; the proof above does not need
 it.
+\end{remark}
+
+\FloatBarrier
+\section{Residue classes of the modulus, and large values of both signs}\label{sec:classes}
+
+By Theorems~\ref{thm:meanA} and~\ref{thm:square} the fluctuation
+$F(k)=A(k)/k-\frac12\log k-c_0$ has mean value $0$ and bounded mean square. This section shows
+that it is nevertheless not small for single $k$. On each residue class $k\equiv c\pmod q$ it has
+a mean value $m(c;q)$, which is computed below. This mean value depends only on the odd part of
+$q$; it equals $\pm0.3819$ for $k\equiv\pm1\pmod 3$; and for $c=\pm1$ it grows like
+$(\log\log q)^2$ when $q$ is the product of the odd primes up to $y$. The estimate is uniform in
+$q$ up to a power of $k$, and therefore $F(k)$ takes values of size $(\log\log k)^2$ of both signs
+(Theorem~\ref{thm:omega}). So $F$ is unbounded, as the model of Section~\ref{sec:fluct} suggested,
+and the bound asked for in Remark~\ref{rem:question} would be best possible.
+
+For an integer $e\ge1$, an odd integer $d\ge3$ and $c\in\Z$ put
+\[
+Z(e)=\sum_{\substack{i\text{ odd}\\ \gcd(i,e)=1}}\frac{\tau(i)}{i^2}
+=\frac{\pi^4}{64}\prod_{\substack{p\mid e\\ p\text{ odd}}}\Bigl(1-\frac1{p^2}\Bigr)^2,
+\qquad
+G_d(c;e)=\sum_{\substack{f\text{ odd}\\ \gcd(f,e)=1}}\frac{\mu(f)\,F_d(cf)}{f^2},
+\]
+and for integers $q\ge1$ and $c$
+\begin{equation}\label{eq:classmean}
+m(c;q)=\frac4\pi\sum_{\substack{d\mid q,\ d\text{ odd}\\ d\ge3}}\frac{Z(q/d)\,G_d(c;q/d)}{d^2}.
+\end{equation}
+The product formula for $Z$ holds because $\sum_{i\text{ odd}}\tau(i)i^{-2}=\zeta(2)^2(1-\frac14)^2$,
+and $1\le Z(e)\le\frac{\pi^4}{64}$ because $\prod_{p\text{ odd}}(1-p^{-2})=\frac8{\pi^2}$.
+
+\begin{lemma}[the size of $F_\nu$]\label{lem:size}
+Let $\nu\ge3$ be odd and $n\in\Z$.
+\begin{itemize}
+\item[(a)] If $g=\gcd(n,\nu)$, then $F_\nu(n)=F_{\nu/g}(n/g)$.
+\item[(b)] $|F_\nu(n)|\le F_\nu(1)=C(\nu)$, with $C$ as in Lemma~\ref{lem:Tbound}.
+\item[(c)] $\frac\nu\pi\bigl(\log\nu+\frac12\bigr)\le C(\nu)\le\frac\nu\pi(\log\nu+2)$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+(a) Put $\nu'=\nu/g$ and $n'=n/g$. The function $t\mapsto\tan\frac{\pi nt}\nu=\tan\frac{\pi n't}{\nu'}$
+is odd and has period $\nu'$, so its sum over $\nu'$ consecutive integers vanishes. As
+$\frac{\nu-1}2=\nu'\,\frac{g-1}2+\frac{\nu'-1}2$, the sum defining $F_\nu(n)$ consists of
+$\frac{g-1}2$ full periods and of the terms with $t\equiv1,\dots,\frac{\nu'-1}2\pmod{\nu'}$, which add
+up to $F_{\nu'}(n')$. (If $\nu'=1$, all terms vanish, and $F_1=0$.)
+
+(b) First $F_\nu(1)=C(\nu)$, since $\tan\frac{\pi t}\nu=\cot\frac{\pi(\nu-2t)}{2\nu}$ and $\nu-2t$ runs
+over the odd numbers below $\nu$. All terms of $F_\nu(1)$ are positive, and the terms of
+$F_{\nu/g}(1)$ are among them (take $t=gt'$); so $F_{\nu/g}(1)\le F_\nu(1)$, and by~(a) we may
+assume that $\gcd(n,\nu)=1$. Then the residues $nt\bmod\nu$ with $1\le t\le\frac{\nu-1}2$ are
+distinct and non-zero, and no two of them add up to $0$ modulo $\nu$, because $0<t+t'<\nu$. Hence
+they represent every pair $\{a,\nu-a\}$ with $1\le a\le\frac{\nu-1}2$ exactly once, and as
+$|\tan\frac{\pi(\nu-a)}\nu|=\tan\frac{\pi a}\nu$,
+\[
+|F_\nu(n)|\le\sum_{t=1}^{(\nu-1)/2}\Bigl|\tan\frac{\pi nt}\nu\Bigr|=\sum_{a=1}^{(\nu-1)/2}\tan\frac{\pi a}\nu=F_\nu(1).
+\]
+
+(c) The upper bound is Lemma~\ref{lem:Tbound}. By Remark~\ref{rem:every},
+$C(\nu)\ge\frac\nu\pi(\log\nu+c_I)-\frac{0.6}\nu$, and $c_I-0.6\,\pi/\nu^2\ge0.81-0.21>\frac12$ for
+$\nu\ge3$.
+\end{proof}
+
+\begin{lemma}[the mean of $F_\nu$ over a residue class]\label{lem:classmean}
+Let $\nu\ge3$ be odd, let $d$ be a divisor of $\nu$, put $j=\nu/d$, and let $c\in\Z$. Then
+\[
+\frac1j\sum_{\substack{n\bmod\nu\\ n\equiv c\ (\mathrm{mod}\ d)}}F_\nu(n)
+=\sum_{f\mid j}\mu(f)\,\tau(j/f)\,F_d(cf)=:E_\nu(c;d).
+\]
+In particular $E_\nu(c;1)=0$, and $|E_\nu(c;d)|\le\tau_3(j)\,C(d)$ for $d\ge3$, where
+$\tau_3(j)=\sum_{f\mid j}\tau(j/f)$.
+\end{lemma}
+\begin{proof}
+Let $N\ge1$ be odd and $\zeta=e^{2\pi i/N}$. For $|w|<1$ the geometric series gives
+$\sum_{i=0}^{N-1}(1-w\zeta^i)^{-1}=N/(1-w^N)$, and this identity of rational functions holds
+whenever $w^N\ne1$. With $w=-e^{2\pi ix}$ and $\tan\pi x=-i\bigl(1-2/(1+e^{2\pi ix})\bigr)$ it becomes
+\begin{equation}\label{eq:tanmult}
+\sum_{i=0}^{N-1}\tan\pi\Bigl(x+\frac iN\Bigr)=N\tan\pi Nx
+\qquad\bigl(N\text{ odd},\ x\in\mathbb R,\ Nx\notin\tfrac12+\Z\bigr).
+\end{equation}
+
+Fix $t$ with $1\le t\le\frac{\nu-1}2$, and let $g=\gcd(t,j)$ and $N=j/g$. The residues in
+question are $n=c+dm$ with $m$ modulo $j$, and $\frac{(c+dm)t}\nu=\frac{ct}\nu+\frac{mt}j$. As $m$ runs
+modulo $j$, the fractions $mt/j$ run $g$ times through the fractions $i/N$ modulo $1$. All tangents
+that occur are finite, because $\nu$ and $d$ are odd, so~\eqref{eq:tanmult} with $x=ct/\nu$ gives
+\[
+\sum_{m\bmod j}\tan\frac{\pi(c+dm)t}\nu=g\,N\tan\frac{\pi Nct}\nu=j\,\tan\frac{\pi c\,(t/g)}d .
+\]
+So the left side of the lemma equals $\sum_{t=1}^{(\nu-1)/2}\tan\frac{\pi c\,t/\gcd(t,j)}d$. Sort the
+$t$ by $g=\gcd(t,j)$: then $t=gs$ with $\gcd(s,j/g)=1$ and $1\le s\le\frac12(dj/g-1)$. Removing the
+condition of coprimality by M\"obius inversion, with $s=fs'$ and $M=j/(gf)$, gives
+\[
+\sum_{g\mid j}\ \sum_{f\mid j/g}\mu(f)\sum_{s'=1}^{(dM-1)/2}\tan\frac{\pi cf\,s'}d .
+\]
+The function $s'\mapsto\tan\frac{\pi cfs'}d$ is odd and has period $d$, and
+$\frac{dM-1}2=d\,\frac{M-1}2+\frac{d-1}2$ with $M$ odd; so the inner sum is $F_d(cf)$, as in the
+proof of Lemma~\ref{lem:size}(a). For each $f\mid j$ there are $\tau(j/f)$ divisors $g$ of $j$ with
+$f\mid j/g$. This proves the formula. The bound follows from Lemma~\ref{lem:size}(b), and
+$E_\nu(c;1)=0$ because $F_1=0$.
+\end{proof}
+
+\begin{lemma}[a short sum for every $k$]\label{lem:short}
+For every $k\ge2$ and every real $Y$ with $3\le Y<k$,
+\[
+F(k)=\frac4\pi\sum_{\substack{3\le\nu\le Y\\ \nu\text{ odd}}}\frac{F_\nu(k)}{\nu^2}+R_Y(k),\qquad
+|R_Y(k)|\le\frac3{2k}+2\,\tau(2k)^2\,(2+\log k)^3\,\frac{k^{1/2}}Y+\frac{2\,Y^2(2+\log Y)}{\pi^2k^2}.
+\]
+\end{lemma}
+\begin{proof}
+By Theorem~\ref{thm:decomp}, $kF(k)=\cT(k)+\rho$ with $|\rho|\le\frac32$. By
+Proposition~\ref{prop:tail} the terms of $\cT(k)$ with $\nu>Y$ contribute at most
+$2\tau(2k)^2(2+\log k)^3k^{3/2}/Y$. For $\nu\le Y$ write
+$\cot\frac{\pi\nu}{2k}=\frac{2k}{\pi\nu}-\epsilon_\nu$ with $0<\epsilon_\nu\le\frac{2\nu}{\pi k}$, as in
+the proof of Theorem~\ref{thm:decomp}. By Lemma~\ref{lem:size},
+$|2\epsilon_\nu F_\nu(k)/\nu|\le\frac4{\pi k}\cdot\frac\nu\pi(\log\nu+2)$, and the sum of the odd
+$\nu$ in $[3,Y]$ is at most $Y^2/2$.
+\end{proof}
+
+\begin{theorem}[the mean value of $F$ on a residue class]\label{thm:classes}
+\begin{itemize}
+\item[(a)] For every $\varepsilon>0$ there is a constant $C_\varepsilon$ such that for all real
+$K\ge2$, all integers $q$ with $1\le q\le K^{1/2}$ and all $c\in\Z$
+\[
+\Bigl|\,\frac qK\sum_{\substack{K<k\le2K\\ k\equiv c\ (\mathrm{mod}\ q)}}F(k)-m(c;q)\Bigr|
+\le C_\varepsilon\,q^{1/2}K^{-1/4+\varepsilon}.
+\]
+In particular $\frac qx\sum_{k\le x,\ k\equiv c\,(\mathrm{mod}\ q)}F(k)\to m(c;q)$ as $x\to\infty$, for
+all fixed $q$ and $c$.
+\item[(b)] $m(c;q)$ depends only on the odd part $q_1$ of $q$ and on $c$ modulo $q_1$. Moreover
+$m(-c;q)=-m(c;q)$, and $m(c;q)=0$ if $q_1\mid c$. In particular $F$ has mean value $0$ on the even
+$k$ and on the odd $k$.
+\item[(c)] For an odd prime $p$ we have
+$m(c;p)=\frac{\pi^3}{16p^2}\sum_{f\text{ odd}}\mu(f)F_p(cf)f^{-2}$, and
+\[
+m(\pm1;3)=\pm\frac{\sqrt3\,\pi^3}{180\,L(2,\chi_3)}=\pm0.38187\ldots,
+\]
+where $\chi_3$ is the non-principal character modulo $3$ and
+$L(2,\chi_3)=\sum_{n\ge0}\bigl((3n+1)^{-2}-(3n+2)^{-2}\bigr)=0.78130\ldots$
+\item[(d)] Let $\Sigma(q)=\sum C(d)/d^2$, the sum being over the odd divisors $d\ge3$ of $q$. Then
+$|m(c;q)|\le\frac{3\pi}4\,\Sigma(q)$ for all $c$, and
+\[
+m(1;q)\ge\kappa\,\Sigma(q),\qquad\kappa=\frac4\pi\Bigl(2-\frac{12}{\pi^2}\Bigr)=0.998\ldots
+\]
+In particular $m(1;q)>0$ unless $q$ is a power of $2$.
+\end{itemize}
+\end{theorem}
+\begin{proof}
+(b) In~\eqref{eq:classmean} only odd numbers $d$, $f$ and $i$ occur, so $Z(q/d)$ and the condition
+$\gcd(f,q/d)=1$ depend on the odd part of $q/d$ only. The function $F_d$ has period $d$, is odd, and
+vanishes at the multiples of $d$.
+
+(d) We have
+$\sum_{f\text{ odd},\ \mu(f)\ne0}f^{-2}=\prod_{p\text{ odd}}(1+p^{-2})=\frac45\cdot\frac{\zeta(2)}{\zeta(4)}=\frac{12}{\pi^2}$.
+So Lemma~\ref{lem:size}(b) gives $|G_d(c;e)|\le\frac{12}{\pi^2}C(d)$, and
+$G_d(1;e)\ge C(d)-(\frac{12}{\pi^2}-1)C(d)$, because the term with $f=1$ is $F_d(1)=C(d)$. Both
+claims follow with $1\le Z\le\frac{\pi^4}{64}$.
+
+(c) For $q=p$ only $d=p$ occurs in~\eqref{eq:classmean}, $Z(1)=\frac{\pi^4}{64}$, and $F_p(cf)=0$
+when $p\mid f$. For $p=3$ we have $F_3(n)=\sqrt3\,\chi_3(n)$, and
+$\sum_{f\text{ odd}}\mu(f)\chi_3(f)f^{-2}=\prod_{p\text{ odd}}(1-\chi_3(p)p^{-2})=\frac1{L(2,\chi_3)(1+\frac14)}$.
+
+(a) For $K<81$ the left side is bounded, so let $K\ge81$, and put $Y=K^{3/4}q^{-1/2}$; then
+$9\le K^{1/2}\le Y<K$. Let $\mathcal K$ be the set of the integers $k\in(K,2K]$ with
+$k\equiv c\pmod q$; it consists of $M$ consecutive terms of an arithmetic progression, and
+$|M-K/q|\le1$.
+
+\emph{Step 1.} Let $\nu\ge3$ be odd, $d=\gcd(\nu,q)$ and $j=\nu/d$. We claim that
+\begin{equation}\label{eq:block}
+\Bigl|\sum_{k\in\mathcal K}F_\nu(k)-\frac Kq\,E_\nu(c;d)\Bigr|\le3\,j\,C(\nu).
+\end{equation}
+Indeed, $\gcd(q/d,j)=1$, so the multiples $qm$ of $q$ with $m$ in $j$ consecutive integers are
+distinct modulo $\nu$, and they are divisible by $d$. Hence $j$ consecutive elements of
+$\mathcal K$ run exactly once through the residues $n$ modulo $\nu$ with $n\equiv c\pmod d$, and
+by Lemma~\ref{lem:classmean} their contribution is $j\,E_\nu(c;d)$. Split $\mathcal K$ into
+$\lfloor M/j\rfloor$ such blocks and fewer than $j$ further elements. By Lemma~\ref{lem:size}(b),
+$|F_\nu|\le C(\nu)$ and therefore $|E_\nu(c;d)|\le C(\nu)$; so
+$|\sum_{k\in\mathcal K}F_\nu(k)-M\,E_\nu(c;d)|\le2jC(\nu)$, and $|M-K/q|\,|E_\nu(c;d)|\le C(\nu)$.
+
+\emph{Step 2.} We apply Lemma~\ref{lem:short} to every $k\in\mathcal K$ and sum. By~\eqref{eq:block},
+$j\le\nu$ and $C(\nu)\le\frac\nu\pi(\log\nu+2)$,
+\[
+\sum_{k\in\mathcal K}F(k)=\frac Kq\cdot\frac4\pi\sum_{\substack{3\le\nu\le Y\\ \nu\text{ odd}}}\frac{E_\nu(c;\gcd(\nu,q))}{\nu^2}
++\vartheta\,\frac6{\pi^2}\,Y(2+\log Y)+\sum_{k\in\mathcal K}R_Y(k),\qquad|\vartheta|\le1 .
+\]
+
+\emph{Step 3.} We have $m(c;q)=\frac4\pi\sum_{\nu\ge3\text{ odd}}E_\nu(c;\gcd(\nu,q))\,\nu^{-2}$. Indeed,
+for an odd divisor $d$ of $q$ the odd numbers $\nu$ with $\gcd(\nu,q)=d$ are the numbers $dj$ with $j$
+odd and $\gcd(j,q/d)=1$; writing $j=fi$ in the formula of Lemma~\ref{lem:classmean} gives
+$\sum_jj^{-2}E_{dj}(c;d)=G_d(c;q/d)\,Z(q/d)$, and $d=1$ contributes nothing. All series converge
+absolutely. For the terms with $\nu>Y$ we use that
+$\sum_{j>z}\tau_3(j)j^{-2}\le\zeta(\frac32)^3\min(1,z^{-1/2})$ for every $z>0$, and that
+$(\log d+2)\,d^{-1/2}\le1.8$ for $d\ge3$:
+\[
+\frac4\pi\sum_{\nu>Y}\frac{|E_\nu(c;\gcd(\nu,q))|}{\nu^2}
+\le\frac4\pi\sum_{\substack{d\mid q\\ d\ge3\text{ odd}}}\frac{C(d)}{d^2}\,\zeta(\tfrac32)^3\Bigl(\frac dY\Bigr)^{1/2}
+\le14\,\tau(q)\,Y^{-1/2}.
+\]
+
+\emph{Step 4.} Altogether
+\[
+\Bigl|\,\frac qK\sum_{k\in\mathcal K}F(k)-m(c;q)\Bigr|
+\le\frac qK\,Y(2+\log Y)+14\,\tau(q)\,Y^{-1/2}+\Bigl(1+\frac qK\Bigr)\max_{K<k\le2K}|R_Y(k)| .
+\]
+With $Y=K^{3/4}q^{-1/2}$ the first term is $q^{1/2}K^{-1/4}(2+\log Y)$, and the second is
+$14\,\tau(q)\,q^{1/4}K^{-3/8}\le14\,\tau(q)\,q^{1/2}K^{-1/4}$. By Lemma~\ref{lem:short} and
+$\tau(n)\ll_\varepsilon n^\varepsilon$,
+\[
+\max_{K<k\le2K}|R_Y(k)|\ll_\varepsilon K^{-1}+K^{\varepsilon}\,\frac{K^{1/2}}Y+\frac{Y^2\log K}{K^2}
+\ll q^{1/2}K^{-1/4+\varepsilon} .
+\]
+This proves the inequality. For the limit, apply it with $K=x/2^i$ for $i=1,2,\dots$ as long as
+$K\ge q^2$, and bound the remaining terms trivially.
+\end{proof}
+
+\begin{theorem}[large values of both signs]\label{thm:omega}
+Let $c^{*}=\frac4{\pi^2}\bigl(2-\frac{12}{\pi^2}\bigr)\cdot\frac{4e^{\gamma}}{\pi^2}=0.2294\ldots$ For
+every $c<c^{*}$ there is a $K_0$ such that for every $K\ge K_0$ there are integers
+$k_1,k_2\in(K,2K]$ with
+\[
+A(k_1)\ge\frac{k_1}2\log k_1+c_0k_1+c\,k_1(\log\log k_1)^2,\qquad
+A(k_2)\le\frac{k_2}2\log k_2+c_0k_2-c\,k_2(\log\log k_2)^2 .
+\]
+Thus $A(k)-\frac k2\log k-c_0k=\Omega_\pm\bigl(k(\log\log k)^2\bigr)$, and
+$\cT(k)=\Omega_\pm\bigl(k(\log\log k)^2\bigr)$.
+\end{theorem}
+\begin{proof}
+Let $y=\frac14\log K$ and let $q$ be the product of the odd primes up to $y$. Since
+$\prod_{p\le y}p\le4^{y}$, we have $q\le K^{0.35}$, so the right side of
+Theorem~\ref{thm:classes}(a) with $\varepsilon=0.01$ tends to $0$ as $K\to\infty$, and every
+residue class modulo $q$ has an element in $(K,2K]$. By
+Theorem~\ref{thm:classes}(d) and Lemma~\ref{lem:size}(c),
+\[
+m(1;q)\ge\kappa\,\Sigma(q)\ge\frac\kappa\pi\sum_{d\mid q}\frac{\log d}d
+=\frac\kappa\pi\Bigl(\sum_{3\le p\le y}\frac{\log p}{p+1}\Bigr)\prod_{3\le p\le y}\Bigl(1+\frac1p\Bigr),
+\]
+where we wrote $\log d=\sum_{p\mid d}\log p$ and summed over $d/p$ first. By Mertens' theorems the
+first factor is $\log y+O(1)$, and
+$\prod_{3\le p\le y}(1+\frac1p)=\frac23\prod_{p\le y}(1-p^{-2})(1-\frac1p)^{-1}=\bigl(\frac{4e^\gamma}{\pi^2}+o(1)\bigr)\log y$.
+Hence $m(1;q)\ge(c^{*}+o(1))(\log y)^2=(c^{*}+o(1))(\log\log K)^2$, and $m(-1;q)=-m(1;q)$ by
+Theorem~\ref{thm:classes}(b). So the mean of $F$ over the $k\in(K,2K]$ with $k\equiv1\pmod q$ is at
+least $(c^{*}+o(1))(\log\log K)^2$, and over those with $k\equiv-1\pmod q$ it is at most
+$-(c^{*}+o(1))(\log\log K)^2$. Some $k_1$ of the first kind and some $k_2$ of the second kind are
+at least as extreme as these means, and $\log\log k=\log\log K+o(1)$ for $K<k\le2K$. The statement
+on $\cT$ follows from Theorem~\ref{thm:decomp}.
+\end{proof}
+
+\begin{remark}[numerical values, and what the theorem does not say]\label{rem:classes}
+Table~\ref{tab:classmeans} compares~\eqref{eq:classmean} with the table of $A(k)$. Among the
+$99001$ moduli $1000\le k\le10^5$, the $200$ largest values of $F(k)$ all occur at
+$k\equiv1\pmod3$, and $143$ of them at $k\equiv1\pmod{15}$; the $200$ smallest all occur at
+$k\equiv2\pmod3$. The largest value is $F(96391)=2.04$, where $k\equiv1$ modulo $3$, $5$, $7$
+and $17$, and the smallest is $F(68723)=-1.96$, where $k\equiv-1$ modulo $3$ and $23$. The six
+$k\le10^5$ with $k\equiv-1\pmod{15015}$ have $F(k)$ between $-1.94$ and $-1.03$. The residue of
+$k$ modulo $3$ alone accounts for $\frac23\,m(1;3)^2=0.097$ of the mean square $0.26$ of $F$
+(Remark~\ref{rem:square}).
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{rrrr}
+\toprule
+$q$ & $m(1;q)$ & mean of $F(k)$, $k\equiv1\ (\mathrm{mod}\ q)$ & number of $k$\\
+\midrule
+3 & 0.3819 & 0.3817 & 33001\\
+5 & 0.3109 & 0.3107 & 19800\\
+7 & 0.2164 & 0.2162 & 14143\\
+9 & 0.5094 & 0.5089 & 11001\\
+15 & 0.7054 & 0.7047 & 6600\\
+105 & 1.0597 & 1.0552 & 943\\
+1155 & 1.3544 & 1.3179 & 86\\
+15015 & 1.6498 & 1.5688 & 6\\
+\bottomrule
+\end{tabular}
+\caption{The mean value~\eqref{eq:classmean} of the fluctuation on the class $k\equiv1\pmod q$,
+against the mean of $F(k)$ over the $k$ of this class with $1000\le k\le10^5$. On the classes
+$k\equiv-1\pmod q$ both columns change sign; the table gives $-0.3817$ for $q=3$ and $-1.0569$ for
+$q=105$.}\label{tab:classmeans}
+\end{table}
+
+Two exact values of Table~\ref{tab:large} fit in as well. For $q=3\cdot5\cdots23=111546435$,
+Theorem~\ref{thm:classes}(d) gives $1.65\le m(1;q)\le3.89$, and the terms with $f=1$
+in~\eqref{eq:classmean} add up to $2.46$; for the products $q$ of the odd primes up to $3$, $5$, $7$,
+$11$ and $13$ these terms differ from $m(1;q)$ by less than $2.5\%$. Table~\ref{tab:large} has
+$F(6q+1)=+2.34$ and $F(6q-1)=-2.52$, and $6q-1=669278609$ is a prime. For $q'=15\,q$ the bounds are
+$2.09$ and $4.94$, the terms with $f=1$ give $2.88$, and $F(2q'+1)=+2.93$, $F(2q'-1)=-2.66$.
+
+Theorem~\ref{thm:omega} proves that $F$ is unbounded in both directions and that its extreme
+values are at least of the order $(\log\log k)^2$ suggested in Remark~\ref{rem:question}. It does
+not decide whether $F(k)=O((\log\log k)^2)$. Mean values over residue classes cannot give more:
+$\Sigma(q)\le\frac1\pi\sum_{d\mid q}(\log d+2)/d\ll(\log\log3q)^2$, because
+$\sum_{d\mid q}1/d\ll\log\log3q$ and $\sum_{p\mid q}(\log p)/p\ll\log\log3q$. The constant $c^{*}$
+is not sharp; for the products $q$ of the odd primes up to $y=3$, $5$, $7$, $11$, $13$ the quotient
+$m(1;q)/(\log y)^2$ is $0.32$, $0.27$, $0.28$, $0.24$, $0.25$.
+
+Three consequences. First, the term $c_0k$ of Theorem~\ref{thm:decomp} is the second term of $A(k)$
+only on average: $A(k)=\frac k2\log k+c_0k+o(k)$ is false, and on the class $k\equiv c\pmod q$ the
+average second term is $(c_0+m(c;q))\,k$. Second, the error term in Conjecture~\ref{conj:asymp}
+cannot be improved to $O(k)$, nor to $o(k(\log\log k)^2)$. Third, since $m(c;2^a)=0$, the parity
+of $k$ has no influence on the mean of $F$, although the kernels of Section~\ref{sec:every} differ
+for odd and even $k$.
+
+The argument averages over all $k$ of a residue class. I do not know whether $F(p)$ is unbounded
+along the primes $p$, where $A(p)=S(p)$; Fraser's theorem~\eqref{eq:fraser} gives
+$F(p)=O((\log p)^{19/20})$, and the prime $669278609$ above has $F(p)=-2.52$.
+\end{remark}
+
+\section{How often \texorpdfstring{$S(k)$}{S(k)} is negative}\label{sec:negative}
+
+Corollary~\ref{cor:almost}(c) bounds the number of $k\le x$ with $S(k)\le0$ by
+$O(x/(\log x)^{\delta_0})$. This section proves a lower bound of the same order, up to a power of
+$\log\log x$. So the exponent $\delta_0$ in the heuristic of Section~\ref{sec:conj} is the right
+one. The proof constructs the negative values: by Theorem~\ref{thm:split}, an odd squarefree $k$
+with $R$ prime factors has $P(k)/k$ close to $2^R$, and for almost all such $k$ the sum $A(k)$ is
+close to $\frac k2\log k$ by Corollary~\ref{cor:almost}(a); so $S(k)<0$ as soon as $2^{R-1}$
+exceeds $\log k$ by a suitable margin.
+
+\begin{theorem}[the number of negative values]\label{thm:negative}
+There are constants $c>0$ and $x_0$ such that for every $x\ge x_0$ the number of odd squarefree
+$k\le x$ with $S(k)<-\frac k4$ is at least
+\[
+c\,\frac{x}{(\log x)^{\delta_0}\,(\log\log x)^{2}},\qquad\delta_0=1-\frac{1+\log\log2}{\log2}=0.0860\ldots
+\]
+Together with Corollary~\ref{cor:almost}(c), the number of $k\le x$ with $S(k)<0$ is
+$x/(\log x)^{\delta_0+o(1)}$.
+\end{theorem}
+\begin{proof}
+Let $x$ be large, and write $\ell_2=\log\log x$ and $\lambda=1/\log2$. Put
+\[
+T=(\log x)^{1/2},\qquad L=\log x+2T+3,\qquad R=\lceil\log_2L\rceil+1,\qquad r=R-1,\qquad y=x^{1/(2R)} .
+\]
+Then $2L\le2^R<4L$, and $R=\lambda\,\ell_2+O(1)$.
+
+\emph{Step 1: a sufficient condition.} Let $k\le x$ be odd and squarefree with exactly $R$ prime
+factors, all larger than $R$, and suppose that $A(k)\le\frac k2\log k+c_0k+Tk$. Then
+$S(k)<-\frac k4$. Indeed, $P(k)/k=\prod_{p\mid k}(2-\frac1p)\ge2^R\bigl(1-\sum_{p\mid k}\frac1{2p}\bigr)>2^{R-1}\ge L$,
+and Theorem~\ref{thm:split} gives
+\[
+S(k)=A(k)+k-\tfrac12-\tfrac12P(k)<k\Bigl(\tfrac12\log x+c_0+T+1-\tfrac L2\Bigr)=\bigl(c_0-\tfrac12\bigr)k<-\frac k4 .
+\]
+
+\emph{Step 2: the exceptions.} By Corollary~\ref{cor:almost}(a), the inequality
+$A(k)\le\frac k2\log k+c_0k+Tk$ fails for at most $Cx/T^2=Cx/\log x$ integers $k\le x$.
+
+\emph{Step 3: counting.} Let $\mathcal N$ be the set of the integers $k=p_1p_2\cdots p_r\,\ell$ with
+primes $R<p_1<\dots<p_r\le y<\ell\le x/(p_1\cdots p_r)$. Each of them is odd and squarefree, is at
+most $x$, has exactly $R$ prime factors, all larger than $R$, and determines $p_1,\dots,p_r$ and
+$\ell$. For given $p_1,\dots,p_r$ let $m=p_1\cdots p_r$; then $m\le y^r<x^{1/2}$, and the number of
+admissible primes $\ell$ is $\pi(x/m)-\pi(y)$. By Chebyshev's theorem $\pi(z)\ge c_4z/\log z$ for
+$z\ge2$, with a constant $c_4>0$; as $x/m>x^{1/2}$ and $\pi(y)\le x^{1/4}$, the number of
+admissible $\ell$ is at least $\frac{c_4}2\cdot\frac{x}{m\log x}$ once $x$ is large. Hence
+\[
+\#\mathcal N\ge\frac{c_4\,x}{2\log x}\,e_r,\qquad e_r=\sum_{R<p_1<\dots<p_r\le y}\frac1{p_1\cdots p_r} .
+\]
+For non-negative numbers $a_1,\dots,a_n$ with $S_1=\sum a_i$ and $S_2=\sum a_i^2$, the $r$-th
+elementary symmetric function satisfies
+\begin{equation}\label{eq:elem}
+r!\,e_r(a_1,\dots,a_n)\ge S_1^{\,r}-\binom r2S_2\,S_1^{\,r-2} ,
+\end{equation}
+because $S_1^{\,r}$ is the sum of the products $a_{i_1}\cdots a_{i_r}$ over all $r$-tuples of
+indices, the tuples with distinct entries contribute $r!\,e_r$, and for each of the $\binom r2$
+pairs of positions the tuples that agree in these two positions contribute $S_2S_1^{\,r-2}$. We
+apply~\eqref{eq:elem} to the numbers $1/p$ with $R<p\le y$. Here $S_2<1/R$, and by Mertens'
+theorem
+\[
+S_1=\log\log y-\log\log R+O(1)=\ell_2-\Delta,\qquad\Delta=\log(2R)+\log\log R+O(1),
+\]
+so that $\Delta=\log\ell_2+\log\log\ell_2+O(1)$.
+So $S_1\ge\frac12\ell_2$ and $\binom r2S_2/S_1^{\,2}\le2R/\ell_2^{\,2}\le\frac12$ for large $x$, and
+$e_r\ge S_1^{\,r}/(2\,r!)$. Since $\log(1-u)\ge-u-u^2$ for $0\le u\le\frac12$ and
+$r=\lambda\,\ell_2+O(1)$,
+\[
+S_1^{\,r}=\ell_2^{\,r}\Bigl(1-\frac\Delta{\ell_2}\Bigr)^{r}\ge\ell_2^{\,r}\exp\bigl(-\lambda\Delta+o(1)\bigr)
+\gg\frac{\ell_2^{\,r}}{(\ell_2\log\ell_2)^{\lambda}} ,
+\]
+and by Stirling's formula in the form $r!\le e\sqrt r\,(r/e)^r$,
+\[
+\frac{\ell_2^{\,r}}{r!}\ge\frac1{e\sqrt r}\exp\Bigl(r-r\log\frac r{\ell_2}\Bigr)
+\gg\frac{\exp\bigl(\lambda(1-\log\lambda)\,\ell_2\bigr)}{\sqrt{\ell_2}}=\frac{(\log x)^{1-\delta_0}}{\sqrt{\ell_2}},
+\]
+because $r\log\frac r{\ell_2}=r\log\lambda+O(1)$ and $\lambda(1-\log\lambda)=1-\delta_0$. Altogether
+\[
+\#\mathcal N\gg\frac{x}{(\log x)^{\delta_0}\,\ell_2^{\,1/2+\lambda}\,(\log\ell_2)^{\lambda}}
+\gg\frac{x}{(\log x)^{\delta_0}\,\ell_2^{\,2}},
+\]
+since $\frac12+\lambda=1.9427\ldots<2$.
+
+\emph{Step 4.} By Steps~1 and~2, all elements of $\mathcal N$ except at most $Cx/\log x$ satisfy
+$S(k)<-\frac k4$, and $x/\log x$ is of smaller order than the bound of Step~3, because
+$\delta_0<1$.
+\end{proof}
+
+\begin{remark}[what the count looks like in the range of the computations]\label{rem:negative}
+The mechanism of the proof is visible in the table of $A(k)$. Table~\ref{tab:omega} sorts the
+$k\le10^5$ by their number $\omega(k)$ of distinct prime factors: no prime power has $S(k)<0$, a
+third of the $k$ with five prime factors have, and all $25$ numbers with six prime factors have.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{rrrr}
+\toprule
+$\omega(k)$ & number of $k\le10^5$ & with $S(k)<0$ & share\\
+\midrule
+1 & 9700 & 0 & 0\%\\
+2 & 33759 & 11 & 0.03\%\\
+3 & 38844 & 494 & 1.27\%\\
+4 & 15855 & 1416 & 8.93\%\\
+5 & 1816 & 607 & 33.4\%\\
+6 & 25 & 25 & 100\%\\
+\bottomrule
+\end{tabular}
+\caption{The $2553$ negative values of $S(k)$ for $2\le k\le10^5$, by the number of distinct prime
+factors of $k$.}\label{tab:omega}
+\end{table}
+
+The theorem is a statement about very large $x$. For $x=10^5$ its proof would use numbers with
+$R=6$ prime factors that all exceed $6$, and the smallest such number is
+$7\cdot11\cdot13\cdot17\cdot19\cdot23>7\cdot10^6$. In the same way the upper bound of
+Corollary~\ref{cor:almost}(c) is invisible in the computations: $(\log x)^{-\delta_0}$ is $0.81$ at
+$x=10^5$ and still $0.63$ at $x=10^{100}$, and the share of negative values grows throughout
+$k\le10^5$ (Remark~\ref{rem:square}). The local behaviour of the number of prime factors suggests
+that the true order is $x\,(\log x)^{-\delta_0}(\log\log x)^{-1/2}$, between the two bounds; I
+have not tried to prove this.
 \end{remark}
 
 \FloatBarrier
@@ -1703,7 +2142,7 @@ the description of the zeros of $E$, for all odd $k\le10^5$.
 sums agree with arbitrary-precision arithmetic for $3007$ values of $h$ at $k=3234846615$.
 \end{itemize}
 
-\paragraph{Sections~\ref{sec:every} to~\ref{sec:square}.} The six new values of $A(k)$ in
+\paragraph{Sections~\ref{sec:every} to~\ref{sec:negative}.} The six new values of $A(k)$ in
 Table~\ref{tab:large} come from a third program, which evaluates the same floor sums for a single
 modulus $k<2^{32}$. It takes $41$ seconds at $k=6.7\cdot10^8$ and $219$ seconds at
 $k=3.3\cdot10^9$ on two cores; it agrees with the table of $A(k)$ at twelve moduli and with
@@ -1711,8 +2150,8 @@ $A(111546435)=1071373014$, the value that follows from $S(111546435)$ and Theore
 The predictions in Table~\ref{tab:large} for these six moduli were computed before the exact
 values.
 
-The other numbers quoted in Sections~\ref{sec:every} to~\ref{sec:square} come from one script, which
-reads the table of $A(k)$ and takes about $35$ seconds. The integrals $I$, $\Ie$ and $D$ are computed by
+The other numbers quoted in Sections~\ref{sec:every} to~\ref{sec:negative} come from one script, which
+reads the table of $A(k)$ and takes about $40$ seconds. The integrals $I$, $\Ie$ and $D$ are computed by
 Gauss--Legendre quadrature on dyadic intervals. Its checks are the following.
 \begin{itemize}
 \item Lemma~\ref{lem:recip}: all $2006$ pairs $(m,\nu)$ with $2\le m\le60$ and odd $\nu\le2m+5$,
@@ -1762,6 +2201,35 @@ $\sum_{k\le x}\tau(k)^\theta$ by $x(\log x)^{2^\theta-1}$ is $1.13$, $1.14$ and 
 \item Remark~\ref{rem:square}: the identity for primes at $p=101$ and $p=1009$, to ten digits.
 For every odd $\nu\le1001$ the sum $\sum_{n\bmod\nu}F_\nu(n)^2$ is at most $0.7455\,\nu^3$; the
 largest quotient occurs at the prime $\nu=997$.
+\item Lemma~\ref{lem:size}: part~(b) for all odd $\nu\le601$ and all $n$; the largest value of
+$|F_\nu(n)|/F_\nu(1)$ is $1$. Part~(c) and the formula for $C(\nu)$ in Remark~\ref{rem:every}: all
+odd $\nu\le20001$; there $|\vartheta_\nu|\le0.31$ and $\pi C(\nu)/\nu-\log\nu\ge0.71$.
+\item Lemma~\ref{lem:classmean}: all $111611$ triples of an odd $\nu\le601$, a divisor $d$ of $\nu$
+and a residue $c$ modulo $d$; the two sides differ by at most $3\cdot10^{-11}$ of their size.
+\item Lemma~\ref{lem:short}: seventeen moduli between $1009$ and $10^5$, with $Y=k^{3/4}$. Here
+$|R_Y(k)|\le0.094$, and $|R_Y(k)|\le0.042$ for the sixteen moduli above $3000$. As for
+Proposition~\ref{prop:tail}, the bound of the lemma is far from sharp in this range.
+\item Theorem~\ref{thm:classes}: the closed form of part~(c) for $q=3$ agrees
+with~\eqref{eq:classmean} to six digits; in~\eqref{eq:classmean} the sum over $f$ is cut at $10^6$.
+For $26$ classes with $q\le15015$, among them those of Table~\ref{tab:classmeans}, the mean of
+$F(k)$ over the $k$ of the class with $1000\le k\le10^5$ differs from $m(c;q)$ by at most $1.75$ of
+its standard errors. Part~(a) with $K=50000$ and thirteen classes with $q\le1155$: the two sides
+differ by at most $0.013\,q^{1/2}K^{-1/4}$. The inequality~\eqref{eq:block} for $q=3$, $15$, $105$,
+$c=1$ and all odd $\nu\le301$: the left side is at most $0.12$ of the right side. The tail in
+Step~3 for the same $q$ and $Y=3$, $10$, $100$, $1000$, with the terms up to $\nu=20001$: at most
+$0.015$ of the bound. Part~(d): all $q$ of these classes. Part~(b): over the same range the mean
+of $F(k)$ is $0.0000$ on the even $k$ and on the odd $k$, and between $0.3816$ and $0.3821$ on the
+classes $1$ and $4$ modulo $6$ and $7$ and $10$ modulo $12$.
+\item Theorem~\ref{thm:omega} and Remark~\ref{rem:classes}: for the product $q$ of the odd primes up
+to $y$, the lower bound $\frac\kappa\pi\sum_{d\mid q}(\log d)/d$ divided by $(\log y)^2$ is $0.14$,
+$0.17$, $0.18$, $0.19$ and $0.20$ for $y=101$, $1009$, $10007$, $10^5$ and $10^6$; it approaches
+$c^{*}$ slowly. For the two large values of $q$ in Remark~\ref{rem:classes}, $C(d)$ was taken
+from Remark~\ref{rem:every} for $d>20001$.
+\item Theorem~\ref{thm:negative}: Table~\ref{tab:omega}; the identity
+$\lambda(1-\log\lambda)=1-\delta_0$; Step~1 for the products of the $R$ smallest primes above $R$,
+$2\le R\le8$; the inequality~\eqref{eq:elem} for $400$ random sets of numbers and for the
+reciprocals of the primes in three ranges. The asymptotic steps of the proof, which use the
+theorems of Chebyshev and Mertens and Stirling's formula, were not tested.
 \end{itemize}
 
 \begin{thebibliography}{99}
