@@ -1,0 +1,29 @@
+primes: 78497, from 3 to 999983
+conjecture_1_1.R1.H2                                 p >= 100000 primes  68906  fails at 0 []  min margin/p 1.8093 at p = 750749 (F = -2.400)
+conjecture_1_1.R1.H2.R1.H2                           p >= 100000 primes  68906  fails at 2 [750749, 810809]  min margin/p -0.0835 at p = 750749 (F = -2.400)
+conjecture_1_1.R2.H1 (= R2.H1.R1.H2 for p >= 128)    p >= 3      primes  78497  fails at 0 []  min margin/p 1.2941 at p = 17 (F = -0.245)
+conjecture_1_1.R2.H2                                 p >= 3      primes  78497  fails at 0 []  min margin/p 2.0000 at p = 3 (F = -0.123)
+conjecture_4_3.R2.H2                                 p >= 100000 primes  68906  fails at 0 []  min margin/p 11.3159 at p = 107099 (F = -1.735)
+conjecture_4_2.R1.H2.R2.H1/H2                        p >= 100000 primes  68906  fails at 0 []  min margin/p 2.2954 at p = 107099 (F = -1.735)
+premise of conjecture_4_2.R1.H2.R3 holds iff < 0     p >= 100000 primes  68906  fails at 0 []  min margin/p 10.0477 at p = 107099 (F = -1.735)
+PR 317994 (R1.H2.R2) H2                              p >= 100000 primes  68906  fails at 0 []  min margin/p 0.5897 at p = 750749 (F = -2.400)
+PR 292645 (R2.H1.R1.H2.R1) H1                        p >= 128    primes  78467  fails at 0 []  min margin/p 4.8584 at p = 233 (F = -1.077)
+PR 196865 (R2.H2.R1) H1                              p >= 3      primes  78497  fails at 0 []  min margin/p 0.9070 at p = 43 (F = 0.066)
+PR 196865 (R2.H2.R1) H2                              p >= 3      primes  78497  fails at 0 []  min margin/p 0.5101 at p = 347 (F = -0.796)
+PR 270323 (4_1.R1.H2.R1) H2                          p >= 100000 primes  68906  fails at 0 []  min margin/p 0.8011 at p = 108457 (F = -0.248)
+variant: tail(isqrt(n)/2+1) - L(L+1)/2               p >= 100000 primes  68906  fails at 0 []  min margin/p 0.6983 at p = 750749 (F = -2.400)
+premise 2 S(p) < M(p) (conjecture_4_1/4_2/4_3 .R1.H2, 4_2.R1.H2.R1.H1): holds at 0 primes >= 100000 []
+PR 270323 H1: primes p >= 100000 with 2p+1 prime: 6575; with no short odd inverse pair: 0; largest least a: 37 at p = 309173
+min, max of F on p >= 100000: -2.3999 at 750749, 2.0393 at 910981
+min S(p)/p on p >= 100000: 4.2954; primes >= 100000 with S(p) <= 3p: 0
+fits on p >= 100000: margin/p = c0 + c1 F + c2 log p
+  m_11_R1_H2               -0.1553 +2.0000 F +0.5000 log p   rms 0.0000  max |res| 0.0000
+  m_11_R1_H2_R1_H2         -1.0730 +0.9984 F +0.2503 log p   rms 0.0020  max |res| 0.0163
+  m_43_R2_H2               -29.1993 +9.9966 F +4.9971 log p   rms 0.0041  max |res| 0.0607
+  v_42_R1_H2_R3_premise    -10.1909 +4.9958 F +2.4966 log p   rms 0.0055  max |res| 0.0740
+  pr317994_H2              -0.3828 +0.9989 F +0.2492 log p   rms 0.0013  max |res| 0.0110
+  alt_tail                 -0.2934 +0.9992 F +0.2506 log p   rms 0.0011  max |res| 0.0082
+  m_11_R2_H1               +0.4016 +3.6029 F +1.0046 log p   rms 1.4018  max |res| 5.3735
+  m_11_R2_H2               +0.3745 +1.3971 F +0.9953 log p   rms 1.4018  max |res| 5.3734
+  pr270323_H2              -0.4450 +0.0248 F +0.1265 log p   rms 0.0639  max |res| 0.2517
+wrote steps_exact_3_999983.csv.gz

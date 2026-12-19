@@ -37,6 +37,27 @@ conjectured that S(k) < 0 only at multiples of 3 or 5; the third version records
 S(17017) = -2364 and S(19019) = -20578. Item 1 explains them: the sign of S(k) is decided by the
 size of P(k)/k. Up to 100000 there are 2553 negative values, 71 of them at k prime to 15.
 
+## Audit of the steps on Left to Solve (18 and 19 December 2026)
+
+`steps-audit/` evaluates the steps of the reduction trees for Conjectures 1.1 and 4.1 to 4.3 on
+[Left to Solve](https://lefttosolve.com): every open step on the site's main branch and the checkable
+hypotheses of four pending pull requests, exactly, at every prime below 10^6.
+
+- One merged step, `Arxiv.2501.03234.conjecture_1_1.R1.H2.R1.H2`, is false. At the prime p = 750749
+  the rows it bounds sum to 313068, below the required 613^2 = 375769; it also fails at p = 810809,
+  and at no other prime below 10^6. The folder has a Lean proof of its negation, checked against the
+  site's modules, a ten-second script, and three independent programs. Pull request 317994 on the
+  site (19 December) reports the same counterexample and proposes a replacement step.
+- The pending reduction of that step (pull request 292645) therefore has a false hypothesis: its H2
+  fails at the same two primes.
+- Every other step that could be evaluated holds at every prime below 10^6, the replacement of
+  pull request 317994 included; the margins are tabulated. An approximate screen of all primes up
+  to 10^9 finds no further failure of the false step and none of its replacement.
+- New and proved in Lean: at a prime p, every odd row 3 <= a < p of the sum is within (a - 1)/2 of
+  floor(p/a). The site's reductions use the weaker loss a.
+
+See `steps-audit/README.md`. Nothing in that folder proves a conjecture.
+
 ## Files
 
 | Path | Content |
@@ -55,6 +76,13 @@ size of P(k)/k. Up to 100000 there are 2553 negative values, 71 of them at k pri
 | `computations/A_values_selected_large_k.txt` | A(k) at six moduli between 3.3e8 and 3.3e9 (Table 5 of the note) |
 | `computations/decomposition_checks.py` | the numerical checks of items 9 to 14 and the numbers quoted in Sections 7 to 12 of the note (NumPy only) |
 | `computations/decomposition_checks_output.txt` | the output of that script |
+| `steps-audit/README.md` | the audit of the Left to Solve steps: findings, margins, notes for whoever continues |
+| `steps-audit/lean/` | Lean: the disproof of the false step and the bound for one row (seven files; see its README) |
+| `steps-audit/verify_false_step.py` | ten-second check of the false step by three methods |
+| `steps-audit/steps_exact.c`, `leaf_check.c`, `rows_direct.c`, `fscreen2.c` | exact values of every step quantity; two independent programs; the screen of F(p) up to 10^9 |
+| `steps-audit/reference_small.py`, `summarize_steps.py`, `plot_false_step_threshold.py` | literal check of the columns at small primes; the summary; the figure |
+| `steps-audit/data/` | the table for all 78497 odd primes below 10^6, the 82 screened primes up to 4.2e6, the screened minima, the summary |
+| `steps-audit/false_step_threshold.png` | F(p) against the bounds of the false step, its replacement, their parent and Conjecture 1.1 |
 | `literature/S_k_composite_literature_check.md` | working notes: prior work on S(k) at composite k |
 | `literature/A_k_positivity_open_status_check.md` | working notes: whether item 7 is open and whether it was stated before |
 
